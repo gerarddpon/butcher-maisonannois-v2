@@ -56,8 +56,8 @@ const SURFACES: Record<ProductCardSurface, string> = {
    * `globals.css`). C'est une surface OPAQUE, jamais un `transparent`.
    * La variante `tint` — bande crème de l'accueil — monte d'un vrai cran de
    * rampe : lin-100 → lin-50, ce qui ÉCLAIRCIT aussi, et reste sur la rampe. */
-  plain: "bg-white hover:bg-[var(--surface-hover)] hover:shadow-[var(--shadow-card)]",
-  tint: "bg-lin-100 hover:bg-lin-50 hover:shadow-[var(--shadow-card)]",
+  plain: "bg-white ring-1 ring-inset ring-lin-200/90 hover:bg-[var(--surface-hover)] hover:ring-laiton-500/75 hover:shadow-[var(--shadow-card)]",
+  tint: "bg-lin-100 ring-1 ring-inset ring-lin-200/80 hover:bg-lin-50 hover:ring-laiton-500/75 hover:shadow-[var(--shadow-card)]",
   bare: "",
 };
 
@@ -216,7 +216,7 @@ export function ProductCard({
         {badge && (
           <span
             className={cn(
-              "absolute left-3 top-3 rounded-pill bg-white/85 px-2.5 py-1 text-small font-semibold leading-tight tracking-[0.02em] text-ardoise-800 shadow-[0_1px_2px_rgba(18,19,22,0.06)] backdrop-blur-sm",
+              "absolute left-3 top-3 rounded-pill border border-lin-200/80 bg-white/95 px-2.5 py-1 text-small font-semibold leading-tight tracking-[0.02em] text-ardoise-900 shadow-[0_1px_2px_rgba(18,19,22,0.06)] backdrop-blur-sm",
               otherBadges.length > 0 ? "line-clamp-2 max-w-[calc(100%-3.25rem)]" : "line-clamp-2 max-w-[calc(100%-1.5rem)]",
             )}
           >

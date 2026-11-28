@@ -62,8 +62,7 @@ export default async function OrderDetailPage({
   params: Promise<{ no: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const { no } = await params;
-  const query = await searchParams;
+  const [{ no }, query] = await Promise.all([params, searchParams]);
   const customer = await requireCustomer(`/account/orders/${no}`);
 
   const mine = await portalOrdersForCustomer(customer.email);
@@ -73,17 +72,19 @@ export default async function OrderDetailPage({
   const claims = claimsFor(customer.email);
   const withdrawals = mine.map((candidate) => withdrawalForOrder(candidate.reference)).filter(Boolean);
   const invoices = invoicesForOrders(mine.map((candidate) => candidate.reference));
-  const selectedStore = await portalStoreInfo(order.storeId);
+  const [selectedStore, notifications, rawAtelierMessages, invoice, pass] = await Promise.all([
+    portalStoreInfo(order.storeId),
+    outboxForOrder(order.reference, customer.id, order.customerEmail),
+    atelierMessagesFor(order.reference, customer.id),
+    ensureInvoice(order),
+    passIsRelevant(order) && order.mode === "pickup" ? pickupPassFor(order) : Promise.resolve(null),
+  ]);
   const view = await buildOrderView(order, { claims, withdrawals: withdrawals as { orderRef: string }[], invoices, store: selectedStore });
   const orderClaims = claims.filter((claim) => claim.orderRef === order.reference);
   const withdrawal = withdrawalForOrder(order.reference);
   const acknowledgement = query.accuse ? withdrawalByReference(query.accuse) : null;
   const recalls = recallsForOrder(order);
-  const notifications = await outboxForOrder(order.reference, customer.id, order.customerEmail);
-  const atelierMessages = (await atelierMessagesFor(order.reference, customer.id)).map(describeAtelierMessage);
-  /* La facture est émise à la remise : on la crée ici si besoin (idempotent),
-   * pour que le lien existe dès l'ouverture de la commande. */
-  const invoice = await ensureInvoice(order);
+  const atelierMessages = rawAtelierMessages.map(describeAtelierMessage);
   const pfand = pfandPolicy();
   const items = view.entitlements.items;
   const changeableSlots = items.change_fulfilment.available ? await availableOrderChangeSlotsFromRepositories(order) : [];
@@ -95,9 +96,6 @@ export default async function OrderDetailPage({
    * commande d'origine. */
   const delivered = ["collected", "closed"].includes(order.status);
   const reorder = delivered ? buildReorderPlan(order) : null;
-  /* Laissez-passer : QR généré côté serveur, seulement tant que la commande
-   * attend son porteur. */
-  const pass = passIsRelevant(order) && order.mode === "pickup" ? await pickupPassFor(order) : null;
   const phoneHref = `tel:${env.brand.phone.replace(/\s/g, "")}`;
 
   /* ══ B1 PUIS B4 — LE TITRE PORTE LA COMMANDE, PAS SON ÉTAT ══════════════

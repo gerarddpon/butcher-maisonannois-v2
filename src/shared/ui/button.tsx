@@ -19,7 +19,7 @@ export const buttonVariants = cva(
           "bg-laiton-500 text-ardoise-900 hover:bg-laiton-400 active:bg-laiton-600 focus-visible:outline-laiton-700 font-bold disabled:bg-lin-200 disabled:text-ardoise-400",
         destructive:
           "bg-danger-600 text-white hover:bg-danger-700 focus-visible:outline-danger-700 disabled:bg-danger-100 disabled:text-danger-700",
-        link: "bg-transparent text-bordeaux-700 underline underline-offset-4 decoration-lin-400 hover:decoration-bordeaux-700 px-0 h-auto",
+        link: "bg-transparent text-bordeaux-700 underline underline-offset-4 decoration-lin-400 hover:decoration-bordeaux-700 px-0 min-h-11 py-1",
       },
       size: {
         sm: "h-11 px-4 text-small rounded-pill",
@@ -33,10 +33,10 @@ export const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "link", size: "sm", class: "h-auto px-0 rounded-none" },
-      { variant: "link", size: "md", class: "h-auto px-0 rounded-none" },
-      { variant: "link", size: "lg", class: "h-auto px-0 rounded-none" },
-      { variant: "link", size: "xl", class: "h-auto px-0 rounded-none" },
+      { variant: "link", size: "sm", class: "h-auto min-h-11 px-0 py-1 rounded-none" },
+      { variant: "link", size: "md", class: "h-auto min-h-11 px-0 py-1 rounded-none" },
+      { variant: "link", size: "lg", class: "h-auto min-h-11 px-0 py-1 rounded-none" },
+      { variant: "link", size: "xl", class: "h-auto min-h-11 px-0 py-1 rounded-none" },
     ],
     defaultVariants: {
       variant: "primary",

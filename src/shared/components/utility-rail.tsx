@@ -79,7 +79,7 @@ export function UtilityRail({
    * comme un enrichissement. */
   const hydrated = useHydrated();
   const count = hydrated ? cartItemCount(lines) : 0;
-  const member = status === "member" && customer !== null;
+  const member = hydrated && status === "member" && customer !== null;
 
   const accountHref = member ? "/account" : `/account/login?suite=${encodeURIComponent(pathname)}`;
 

@@ -595,7 +595,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           * dessous pour une grille cohérente et équilibrée sur tablettes et
           * ordinateurs. */}
         <div className="grid gap-4 md:grid-cols-2">
-          <Block title="Solde à régler au retrait" tone="plain">
+          <Block title="Solde à régler au retrait" tone="plain" equalHeight>
             {pendingBalance.length === 0 ? (
               <p className="text-small leading-relaxed text-ardoise-600">
                 Rien à régler : aucun solde de commande ni arrhes en attente. Ce que vous avez versé est déduit de chaque commande.
@@ -637,7 +637,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
           </Block>
 
-          <Block title="Vos documents" tone="plain">
+          <Block title="Vos documents" tone="plain" equalHeight>
             <DataList dense>
               <DataRow label="Factures disponibles" value={`${invoices.length}`} />
               <DataRow label="Arrhes versées" value={<Money cents={deposits.paidCents} />} />

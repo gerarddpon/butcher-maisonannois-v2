@@ -37,7 +37,7 @@
  *
  * Usage : BASE_URL=http://127.0.0.1:3200 node scripts/audit-lexc44.cjs
  * ─────────────────────────────────────────────────────────────────────── */
-const { launch } = require("../.regression/launch.cjs");
+const { launch } = require("./launch.cjs");
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3200";
 const TOL = 1.5; // arrondis de sous-pixel

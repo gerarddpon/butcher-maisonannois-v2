@@ -61,7 +61,7 @@ export function SiteHeader() {
    * `/compte/favoris` n'existe plus (Vague 4) : la page a été absorbée par
    * `/account/favourites`, et l'ancienne adresse y mène par une redirection
    * permanente pour les favoris déjà enregistrés dans les navigateurs. */
-  const member = sessionStatus === "member" && customer !== null;
+  const member = hydrated && sessionStatus === "member" && customer !== null;
   const accountHref = member ? "/account" : `/account/login?suite=${encodeURIComponent(pathname)}`;
   const favouritesHref = "/account/favourites";
 

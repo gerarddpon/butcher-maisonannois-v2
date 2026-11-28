@@ -20,7 +20,7 @@ function buildCsp(isDev: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https:",
+    "connect-src 'self' data: blob: https:",
     "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -72,7 +72,12 @@ export function middleware(request: NextRequest) {
   response.headers.set("Content-Security-Policy", buildCsp(isDev));
   response.headers.set("X-Frame-Options", "SAMEORIGIN");
   response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set(
+    "Referrer-Policy",
+    pathname.startsWith("/account") || pathname.startsWith("/track")
+      ? "no-referrer"
+      : "strict-origin-when-cross-origin",
+  );
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(self)");
   if (request.nextUrl.protocol === "https:") {
     response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");

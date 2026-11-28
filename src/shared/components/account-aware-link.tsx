@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSessionStore } from "@/features/session/session-store";
+import { useHydrated } from "@/shared/lib/use-hydrated";
 
 /**
  * Un lien dont la destination dépend de la session — et qui reste un lien.
@@ -32,8 +33,9 @@ export function AccountAwareLink({
   children?: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const hydrated = useHydrated();
   const { status } = useSessionStore();
-  const member = status === "member";
+  const member = hydrated && status === "member";
   const href = member ? memberHref : (guestHref ?? `/account/login?suite=${encodeURIComponent(pathname)}`);
 
   return (

@@ -11,7 +11,7 @@
  *
  * Elle échoue si une page redevient maigre, même si elle reste jolie.
  * ────────────────────────────────────────────────────────────────────────── */
-const { launch } = require("../.regression/launch.cjs");
+const { launch } = require("./launch.cjs");
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3200";
 const DEMO = { email: "marie.lefevre@mail.fr", password: "maison-annois-2026" };

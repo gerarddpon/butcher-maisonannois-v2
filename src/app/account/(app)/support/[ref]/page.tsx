@@ -6,6 +6,7 @@ import { CLAIM_STATUS_LABEL, REASONS, REMEDIES, claimByReference, creditAmountFo
 import { findOrder, lineTotalCents, productShotOf } from "@/portal/services/orders";
 import { replyToClaimAction } from "@/portal/actions/support";
 import { Block, Callout, DataList, DataRow, LegalNote, Money, PortalLink, PortalPage, longDate, shortDate } from "@/portal/ui/kit";
+import { ProductThumb } from "@/portal/ui/pieces";
 import { Feedback } from "@/portal/ui/feedback";
 import { PortalStatus } from "@/portal/ui/portal-status";
 import { Button } from "@/shared/ui/button";
@@ -104,27 +105,22 @@ export default async function ClaimDetailPage({ params, searchParams }: {
         </div>
 
         {/* ── L'en-tête de commande, comme le bandeau sombre de la capture ── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-ardoise-900 px-4 py-3 text-lin-50">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-ardoise-900 px-4 py-2.5 text-lin-50 shadow-[var(--shadow-card)]">
           <p className="text-small">
             Commande <span className="font-semibold">{claim.orderRef}</span>
             {order?.createdAt ? <> · {longDate(order.createdAt)}</> : null}
           </p>
-          <Link href={`/account/orders/${claim.orderRef}`} className="text-small font-semibold underline decoration-laiton-500 underline-offset-4 hover:decoration-lin-50">
+          <Link href={`/account/orders/${claim.orderRef}`} className="inline-flex min-h-11 items-center text-small font-semibold underline decoration-laiton-500 underline-offset-4 hover:decoration-lin-50">
             Voir la commande
           </Link>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           {/* ══ COLONNE GAUCHE — la demande et le fil ══════════════════════ */}
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             <Block title="Détail de la demande">
               <div className="flex items-start gap-3">
-                {shot ? (
-                  /* eslint-disable-next-line @next/next/no-img-element -- vignette de 64 px, déjà optimisée par la source */
-                  <img src={shot} alt="" width={64} height={64} className="size-16 shrink-0 rounded-xs object-cover" />
-                ) : (
-                  <span aria-hidden="true" className="size-16 shrink-0 rounded-xs bg-lin-100" />
-                )}
+                <ProductThumb src={shot} alt="" size={64} fallback={line?.name} />
                 <div className="min-w-0">
                   <p className="text-body font-medium text-ardoise-900">{line?.name ?? "Article de la commande"}</p>
                   <p className="text-small text-ardoise-600">

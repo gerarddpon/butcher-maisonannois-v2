@@ -178,7 +178,7 @@ export function PortalPage({
             <div className="text-body leading-relaxed text-ardoise-700">{leadFirstSentence(lead)}</div>
             {leadRest(lead) ? (
               <details className="group">
-                <summary className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 text-small font-medium text-ardoise-600 underline decoration-lin-400 underline-offset-4 transition-colors hover:text-bordeaux-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordeaux-700">
+                <summary className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-small font-medium text-ardoise-600 underline decoration-lin-400 underline-offset-4 transition-colors hover:text-bordeaux-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordeaux-700">
                   <span className="group-open:hidden">En savoir plus</span>
                   <span className="hidden group-open:inline">Réduire</span>
                 </summary>
@@ -198,6 +198,7 @@ export function Block({
   description,
   action,
   tone,
+  equalHeight = false,
   children,
   id,
 }: {
@@ -209,19 +210,26 @@ export function Block({
   description?: React.ReactNode;
   action?: React.ReactNode;
   tone?: "key" | "plain";
+  /** Réservé aux rangées en grille multi-colonnes où deux blocs doivent partager
+   *  la même hauteur. Laisser à `false` dans les piles verticales (`space-y-*`)
+   *  afin qu'un `height: 100%` ne fasse pas déborder chaque bloc par-dessus le
+   *  pied de page. */
+  equalHeight?: boolean;
   children: React.ReactNode;
   id?: string;
 }) {
   return (
-    /* ── Une carte a un BORD, pas une ombre ────────────────────────────────
-     * `card-surface` est blanc avec une ombre de 6 % : sur une page en
-     * `lin-50`, l'écart de valeur est de 1,05:1 et le bord de la carte ne se
-     * voit pas — c'est exactement la critique « les cartes se fondent dans
-     * le fond ». Le fond blanc reste (la palette est figée) ; c'est le BORD
-     * qui fait exister la carte. */
+    /* ── Une carte a un BORD et une ombre légère ───────────────────────────
+     * Le fond blanc reste (palette du portail) ; c'est le BORD et l'ombre
+     * courte qui font exister la carte sur le crème du portail. */
     <section
       id={id}
-      className={cx("flex h-full flex-col rounded-lg border", tone === "key" ? "portal-zone-key" : "border-lin-200 bg-white", "p-4 sm:p-5")}
+      className={cx(
+        "min-w-0 rounded-lg border shadow-[var(--shadow-card)]",
+        equalHeight && "flex h-full flex-col",
+        tone === "key" ? "portal-zone-key" : "border-lin-200 bg-white",
+        "p-4 sm:p-5",
+      )}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 space-y-1">
@@ -230,7 +238,7 @@ export function Block({
         </div>
         {action ? <div className="shrink-0 text-small">{action}</div> : null}
       </div>
-      <div className="mt-4 flex flex-1 flex-col">{children}</div>
+      <div className={cx("mt-4 min-w-0", equalHeight && "flex flex-1 flex-col")}>{children}</div>
     </section>
   );
 }

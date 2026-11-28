@@ -6,6 +6,7 @@ import type { FulfilmentMode, Slot } from "@/core/domain/fulfilment";
 import { changeFulfilmentAction } from "@/portal/actions/orders";
 import { Dialog } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
+import { useHydrated } from "@/shared/lib/use-hydrated";
 type SlotChoiceOption = {
   value: string;
   label: string;
@@ -65,6 +66,7 @@ export function ChangeFulfilmentDialog({
   triggerLabel?: string;
   triggerVariant?: "primary" | "secondary" | "ghost";
 }) {
+  const hydrated = useHydrated();
   const [open, setOpen] = React.useState(false);
   const [selectedMode, setSelectedMode] = React.useState<FulfilmentMode>(currentMode);
   const [selectedMonth, setSelectedMonth] = React.useState("");
@@ -170,6 +172,7 @@ export function ChangeFulfilmentDialog({
         size="sm"
         aria-haspopup="dialog"
         aria-expanded={open}
+        disabled={!hydrated}
         onClick={showDialog}
       >
         {triggerLabel}
@@ -328,9 +331,9 @@ export function ChangeFulfilmentDialog({
                                   : "border-transparent bg-white text-ardoise-500"
                             }`}
                           >
-                            <span className="text-[0.625rem] font-medium capitalize leading-none">{weekdayLabel}</span>
+                            <span className="text-[var(--text-floor)] font-medium capitalize leading-none">{weekdayLabel}</span>
                             <span className="text-small font-semibold tabular-nums">{dayNumber}</span>
-                            <span aria-hidden="true" className={`text-[0.625rem] leading-none ${active ? "text-lin-200" : "text-ardoise-500"}`}>
+                            <span aria-hidden="true" className={`text-[var(--text-floor)] leading-none ${active ? "text-lin-200" : "text-ardoise-500"}`}>
                               {visibleSlotCount}
                             </span>
                           </button>

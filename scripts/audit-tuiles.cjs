@@ -26,7 +26,7 @@
  */
 
 const path = require("node:path");
-const { launch } = require(path.join(__dirname, "..", ".regression", "launch.cjs"));
+const { launch } = require(path.join(__dirname, "launch.cjs"));
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3200";
 /* Les largeurs où la grille change de forme, plus les paliers usuels. */

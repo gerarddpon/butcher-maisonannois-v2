@@ -13,7 +13,7 @@
  * ligne « KO » apparaît, donc le script peut servir de garde-fou en CI.
  * ──────────────────────────────────────────────────────────────────────── */
 
-const { launch } = require("../.regression/launch.cjs");
+const { launch } = require("./launch.cjs");
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3100";
 const WIDTHS = [320, 375, 414, 768, 1024, 1280, 1536];

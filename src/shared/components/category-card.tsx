@@ -92,8 +92,8 @@ export function CategoryCard({
         * primaire au survol : c'est le seul repère dont la tuile a besoin. */}
       <div
         className={cn(
-          "overflow-hidden rounded-lg border transition-[border-color,background-color] duration-200 ease-[var(--ease-artisan)]",
-          "border-transparent group-hover:border-bordeaux-700",
+          "overflow-hidden rounded-lg border transition-[border-color,background-color,box-shadow] duration-200 ease-[var(--ease-artisan)]",
+          "border-lin-200/85 bg-lin-100/55 group-hover:border-bordeaux-700 group-hover:bg-white group-hover:shadow-[var(--shadow-card)]",
           tone === "white" && "bg-white",
         )}
       >

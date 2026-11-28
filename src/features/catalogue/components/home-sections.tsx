@@ -83,10 +83,10 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
            * un autre composant. En pleine hauteur, rien ne change. */}
           <p
             className={cn(
-              "inline-flex items-center rounded-pill border border-lin-400 bg-white font-semibold text-ardoise-600",
+              "inline-flex items-center rounded-pill border border-laiton-500/35 bg-lin-50/90 font-semibold text-ardoise-700 shadow-[0_1px_2px_rgba(18,19,22,0.04)]",
               full
-                ? "gap-2 px-3 py-1.5 text-small tracking-[0.02em]"
-                : "gap-1.5 px-2.5 py-1 text-[0.8125rem] leading-[1.35] tracking-[0.015em]",
+                ? "gap-2 px-3.5 py-1.5 text-small tracking-[0.02em]"
+                : "gap-1.5 px-3 py-1 text-[0.8125rem] leading-[1.35] tracking-[0.015em]",
             )}
           >
             <span
@@ -196,13 +196,19 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
                 full ? "lg:aspect-[10/11]" : "lg:aspect-auto lg:h-full lg:min-h-[200px] lg:object-cover",
               )}
             />
-            <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-ardoise-900/10" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-ardoise-900/12" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-3 hidden rounded-pill border border-lin-200/70 bg-lin-50/90 px-2.5 py-1 text-caption font-semibold tracking-[0.04em] text-ardoise-800 backdrop-blur-sm sm:inline-flex"
+            >
+              Maison Annois · depuis {env.brand.since}
+            </span>
           </div>
 
           {spotlight && (
             <Link
               href={`/boutique/${spotlight.categorySlug}/${spotlight.slug}`}
-              className="group absolute -bottom-4 left-4 right-4 lg:-bottom-6 flex items-center gap-4 rounded-lg border border-lin-200 bg-white/95 p-3.5 shadow-[var(--shadow-float)] backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-laiton-400 hover:shadow-[var(--shadow-lifted)] sm:left-6 sm:right-auto sm:max-w-sm"
+              className="group absolute -bottom-4 left-4 right-4 lg:-bottom-6 flex items-center gap-4 rounded-lg border border-laiton-400/50 bg-white/95 p-3.5 shadow-[var(--shadow-float)] ring-1 ring-lin-200/70 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-laiton-500 hover:shadow-[var(--shadow-lifted)] sm:left-6 sm:right-auto sm:max-w-sm"
             >
               {spotlight.media[0]?.src ? (
                 <Image
@@ -212,7 +218,7 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
                   height={128}
                   priority
                   sizes="64px"
-                  className="size-16 shrink-0 rounded-xs object-cover"
+                  className="size-16 shrink-0 rounded-md object-cover ring-1 ring-lin-200"
                 />
               ) : null}
               <span className="min-w-0 flex-1">
@@ -267,7 +273,7 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
           * lettre, sans ellipse ni indicateur. Une colonne en dessous de
           * 400 px laisse au libellé la largeur entière ; la bande s'allonge,
           * mais rien ne se perd. */}
-        <dl className="shell grid grid-cols-1 gap-x-6 gap-y-5 py-6 min-[400px]:grid-cols-2 sm:grid-cols-4">
+        <dl className="shell grid grid-cols-1 gap-x-6 gap-y-5 py-6 min-[400px]:grid-cols-2 sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-lin-300/70">
           {[
             /* CNT-02 — trois de ces quatre promesses mènent désormais à la page
              * qui les démontre. « Découpe à la commande » n'a pas de
@@ -280,50 +286,16 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
             { t: "Chaîne du froid", d: "0–4 °C jusqu'à la remise", Icon: IconColdChain },
             { t: "Éleveurs choisis", d: "Sur pied, en France", Icon: IconLeaf },
           ].map(({ t, d, Icon }) => (
-            /* Correction de la passe 16 (relevée par axe-core) : une liste de
-             * définitions n'accepte que des `dt`/`dd` comme enfants — un `div`
-             * intermédiaire casse l'association terme/définition (règle
-             * `definition-list` / `dlitem`). L'icône est donc posée EN
-             * ABSOLUE dans le `dt`, qui devient la ligne flex ; le `dd` occupe
-             * la même colonne, décalée de la largeur de l'icône (2rem) plus
-             * l'espace de 0,625rem. Le rendu est inchangé : l'icône occupe
-             * exactement la place qu'occupait le carré `size-8`. */
-            <div key={t} className="relative">
-              {/* Le libellé et l'icône s'alignent sur une même ligne optique :
-               * `items-center` sur le `dt`, et une hauteur de ligne qui place
-               * le texte au centre du carré de 2rem au lieu de le coller en
-               * haut. Mesuré auparavant : `dt` de 33 px (la hauteur de
-               * l'icône) pour un texte de 21 px, d'où un libellé visuellement
-               * 6 px plus haut que le milieu du pictogramme. */}
+            <div key={t} className="relative min-w-0 sm:px-5 sm:first:pl-0 sm:last:pr-0">
               <dt className="flex items-center gap-2.5 text-small font-semibold leading-none text-ardoise-900">
                 <span
-                  className="flex size-8 shrink-0 items-center justify-center rounded-xs text-laiton-600"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-md border border-laiton-500/30 bg-white/85 text-laiton-700 shadow-[0_1px_2px_rgba(18,19,22,0.04)]"
                   aria-hidden="true"
                 >
                   <Icon size={20} focusable={false} />
                 </span>
-                {/* ── Quatre promesses, aucune cliquable ────────────────────
-                 * « Pesée » et « Chaîne du froid » étaient devenues des
-                 * liens vers leurs pages explicatives. Le résultat cassait
-                 * la série : deux des quatre repères se comportaient comme
-                 * des liens, deux ne faisaient rien, et rien ne permettait
-                 * de deviner lesquels. Une rangée de garanties se lit comme
-                 * une phrase — elle ne doit pas contenir de pièges.
-                 *
-                 * Les quatre repères sont donc redevenus du texte : plus
-                 * d'ancre, plus d'arrêt de tabulation, plus d'état de
-                 * survol, plus de curseur. Les deux pages explicatives
-                 * restent accessibles, et à un meilleur endroit : depuis le
-                 * pied de page et depuis la fiche produit, là où la
-                 * question se pose vraiment. */}
                 <span className="min-w-0 py-1">{t}</span>
               </dt>
-              {/* Partie 3.2 : l'écart libellé/description était de 2 px
-                * (`mt-0.5`) et se lisait comme un seul bloc de texte sur deux
-                * lignes. Il passe à 1 px **optique** en resserrant la hauteur
-                * de ligne de la description plutôt qu'en jouant sur la marge :
-                * la marge extérieure reste celle du bloc, donc le rythme de la
-                * bande ne bouge pas — c'est bien l'écart interne qui change. */}
               <dd className="mt-0.5 text-caption leading-[1.35] text-ardoise-500 ps-[2.625rem]">{d}</dd>
             </div>
           ))}
@@ -351,8 +323,12 @@ export function CategoryRail({ categories }: { categories: Category[] }) {
 
 export function EventBand() {
   return (
-    <section className="bg-ardoise-900 text-lin-100">
-      <div className="shell grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
+    <section className="relative overflow-hidden bg-ardoise-900 text-lin-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(176,141,87,0.16),transparent_60%)]"
+      />
+      <div className="shell relative grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
         <div className="order-2 lg:order-1">
           {/* DIS-04 — la bande se présente comme une offre sur devis, pas
             * comme un rayon. Le plan est explicite : le formulaire de rappel
@@ -399,7 +375,7 @@ export function EventBand() {
           </Link>
         </div>
 
-        <div className="order-1 overflow-hidden rounded-xl lg:order-2">
+        <div className="order-1 overflow-hidden rounded-xl ring-1 ring-lin-50/15 shadow-2xl lg:order-2">
           <Image
             src="/images/produits/gigot-agneau.jpg"
             alt="Gigot d'agneau ficelé, prêt à être mis en broche"
@@ -468,8 +444,8 @@ export function StepsExplainer() {
 
       <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, index) => (
-          <li key={step.title} className="relative border-t border-lin-400 pt-5">
-            <span className="absolute -top-2.5 left-0 bg-lin-50 pr-2 font-serif text-caption tabular-nums text-laiton-700">
+          <li key={step.title} className="relative border-t border-lin-400/70 pt-6">
+            <span className="absolute -top-3 left-0 inline-flex items-center rounded-pill border border-laiton-500/45 bg-white px-2.5 py-0.5 font-serif text-caption font-semibold tabular-nums text-laiton-700 shadow-[0_1px_2px_rgba(18,19,22,0.04)]">
               {String(index + 1).padStart(2, "0")}
             </span>
             <h3 className="text-h4 text-ardoise-900">{step.title}</h3>
@@ -616,7 +592,7 @@ export function StoreStrip({ stores }: { stores: Store[] }) {
         return (
           <li
             key={store.id}
-            className="group flex min-w-0 flex-col rounded-lg border border-lin-200 bg-white p-5 transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--ease-artisan)] hover:border-lin-300 hover:bg-lin-50 hover:shadow-[var(--shadow-card)] sm:p-6"
+            className="group flex min-w-0 flex-col rounded-lg border border-lin-200 bg-white p-5 shadow-[var(--shadow-card)] transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--ease-artisan)] hover:border-laiton-400 hover:bg-lin-50 hover:shadow-[var(--shadow-minded)] sm:p-6"
           >
             {/* Nom + statut : `flex-wrap` — en colonne de 220 px (tablette),
               * « Fermé · ouvre demain à 08h » ne pouvait pas tenir à côté du
@@ -708,7 +684,7 @@ export function ExceptionalRow({ products }: { products: Product[] }) {
         <li key={product.slug} className="h-full min-w-0">
           <Link
             href={`/boutique/${product.categorySlug}/${product.slug}`}
-            className="group flex h-full items-center gap-4 zone-block p-3.5 transition-colors hover:bg-lin-100"
+            className="group flex h-full items-center gap-4 rounded-lg border border-lin-200 bg-white p-3.5 shadow-[var(--shadow-card)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-laiton-500 hover:bg-lin-50 hover:shadow-[var(--shadow-minded)]"
           >
             {/* Le packshot garde 88 px tant que la cellule est à l'échelle, et
               * cède quand le texte grandit : `max-w-[45%]` le borne à sa part
