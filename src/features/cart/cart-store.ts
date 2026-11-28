@@ -7,43 +7,22 @@ import type { FulfilmentSelection } from "@/core/domain/fulfilment";
 import type { Product } from "@/core/domain/catalog";
 import { estimateWeight, type WeightInput } from "@/core/rules/portioning";
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Panier — état global persistant, isolé du réseau.
- * Le store ne calcule JAMAIS les arrhes : il expose le panier, le service de
- * règles décide. Il ne contient aucun prix « en dur », uniquement des
- * montants dérivés des produits renvoyés par le service catalogue.
- * ──────────────────────────────────────────────────────────────────────── */
-
 export type AddToCartPayload = {
   product: Product;
   input: WeightInput;
   options: CartLineOption[];
   note?: string;
   tolerancePercent: number;
-  /** L'ajout rapide depuis une grille ne doit pas ouvrir le tiroir a chaque
-   *  fois : le client enchaine trois pieces avant de regarder son panier. Le
-   *  tiroir ne s'ouvre que sur demande (« Voir le panier » dans le message). */
   silent?: boolean;
 };
 
 type CartState = {
   lines: CartLine[];
   fulfilment: FulfilmentSelection;
-  /** Dernier nombre de convives utilisé pendant la session (mémoire d'usage). */
   lastGuests: number;
-  /** Le mini-panier est-il ouvert ? */
   drawerOpen: boolean;
-  /* ── Tiroir de réception : un état GLOBAL, pas un état de page ─────────
-   * Recette §4.3 : la fiche produit, l'en-tête et le panier doivent ouvrir
-   * la MÊME interface de choix (mode → boutique → jour → créneau) et lire
-   * le MÊME état. Deux `useState` locaux dans deux composants, c'était deux
-   * vérités : on pouvait « garder » un créneau sur la fiche et voir l'en-tête
-   * afficher « choisir un créneau ». Le tiroir est donc piloté d'ici, comme
-   * le mini-panier. */
   fulfilmentDrawerOpen: boolean;
-  /** Onglet demandé à l'ouverture : le mode ou les créneaux. */
   fulfilmentDrawerTab: "all" | "slots";
-  /** Le client a-t-il déjà confirmé son mode de réception ? */
   fulfilmentPromptSeen: boolean;
   addLine: (payload: AddToCartPayload) => void;
   addBundle: (payload: { product: Product; variantId: string }) => void;
@@ -52,6 +31,7 @@ type CartState = {
   updateLineQuantity: (lineId: string, quantity: number) => void;
   updateLineOptions: (lineId: string, options: CartLineOption[]) => void;
   removeLine: (lineId: string) => void;
+  restoreLine: (line: CartLine, index?: number) => void;
   clear: () => void;
   setFulfilment: (patch: Partial<FulfilmentSelection>) => void;
   confirmFulfilment: () => void;
@@ -88,7 +68,13 @@ export const useCartStore = create<CartState>()(
         if (existing) {
           set({
             lines: get().lines.map((l) =>
-              l.id === signature ? { ...l, quantity: l.quantity + estimate.quantity, estimatedTotalCents: priceFor(product, l.estimatedGrams, l.quantity + estimate.quantity) } : l,
+              l.id === signature
+                ? {
+                    ...l,
+                    quantity: l.quantity + estimate.quantity,
+                    estimatedTotalCents: priceFor(product, l.estimatedGrams, l.quantity + estimate.quantity),
+                  }
+                : l,
             ),
             lastGuests: input.guests ?? get().lastGuests,
             drawerOpen: silent ? get().drawerOpen : true,
@@ -158,9 +144,10 @@ export const useCartStore = create<CartState>()(
               ? {
                   ...l,
                   estimatedGrams: grams,
-                  estimatedTotalCents: l.saleMode === "weight"
-                    ? Math.round((l.pricePerKgCents * grams) / 1000) * l.quantity
-                    : l.estimatedTotalCents,
+                  estimatedTotalCents:
+                    l.saleMode === "weight"
+                      ? Math.round((l.pricePerKgCents * grams) / 1000) * l.quantity
+                      : l.estimatedTotalCents,
                 }
               : l,
           ),
@@ -193,6 +180,18 @@ export const useCartStore = create<CartState>()(
 
       removeLine: (lineId) => set({ lines: get().lines.filter((l) => l.id !== lineId) }),
 
+      restoreLine: (line, index) =>
+        set((state) => {
+          if (state.lines.some((existing) => existing.id === line.id)) return state;
+          const next = [...state.lines];
+          if (typeof index === "number" && index >= 0 && index <= next.length) {
+            next.splice(index, 0, line);
+          } else {
+            next.push(line);
+          }
+          return { lines: next };
+        }),
+
       clear: () => set({ lines: [], drawerOpen: false }),
 
       setFulfilment: (patch) =>
@@ -211,7 +210,7 @@ export const useCartStore = create<CartState>()(
     {
       name: "ma-cart-v1",
       version: 2,
-      migrate: (persisted) => persisted as never,
+      migrate: (persisted) => persisted as Partial<CartState>,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         lines: state.lines,
@@ -223,8 +222,6 @@ export const useCartStore = create<CartState>()(
   ),
 );
 
-/* ── Sélecteurs dérivés (jamais stockés) ─────────────────────────────────── */
-
 export const cartSubtotalCents = (lines: CartLine[]): number =>
   lines.reduce((total, line) => total + line.estimatedTotalCents, 0);
 
@@ -234,11 +231,9 @@ export const cartTotalGrams = (lines: CartLine[]): number =>
 export const cartItemCount = (lines: CartLine[]): number =>
   lines.reduce((total, line) => total + line.quantity, 0);
 
-/** Délai le plus long du panier : pilote la disponibilité des créneaux. */
 export const cartLeadTimeHours = (lines: CartLine[], defaultLead: number): number =>
   lines.length === 0 ? defaultLead : lines.reduce((max, line) => Math.max(max, line.leadTimeHours), 0);
 
-/** Alerte de conflit de délai : un article impose un créneau plus tardif. */
 export const slowestLine = (lines: CartLine[]): CartLine | undefined =>
   [...lines].sort((a, b) => b.leadTimeHours - a.leadTimeHours)[0];
 

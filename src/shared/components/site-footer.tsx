@@ -23,8 +23,8 @@ export async function SiteFooter() {
   }
 
   return (
-    <footer className="mt-20 bg-ardoise-900 pb-[var(--bar-clearance)] text-lin-200 lg:pb-0">
-      <div className="mx-auto w-full max-w-[1280px] px-[var(--gutter)] py-14 sm:py-16">
+    <footer className="mt-20 border-t border-laiton-500/20 bg-ardoise-900 pb-[var(--bar-clearance)] text-lin-200 lg:pb-0">
+      <div className="shell py-14 sm:py-16">
         {/* ── Deux colonnes ne rentrent pas à 768 px, et c'est l'ÉCART ──────
           * La grille passait à deux colonnes dès 640 px avec un écart de
           * 72 px. Mesuré à 768 px en confort 150 % (racine à 24 px) :

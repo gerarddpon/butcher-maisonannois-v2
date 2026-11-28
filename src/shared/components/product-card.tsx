@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/core/domain/catalog";
 import { AVAILABILITY_LABEL, type StoreAvailability } from "@/core/domain/availability";
@@ -182,20 +183,19 @@ export function ProductCard({
           layout === "grid" ? "aspect-[3/2]" : "size-full",
         )}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {/* Le visuel est décoratif — le nom de la pièce est écrit juste en
-            dessous, et le répéter en texte alternatif ferait dire deux fois la
-            même chose au lecteur d'écran. Le texte vide est donc *volontaire* ;
-            l'information manquante (espèce, origine) est portée par le nom
-            accessible de la carte, deux lignes plus bas. */}
-        <img
-          src={image?.src}
-          alt=""
-          width={640}
-          height={427}
-          loading={priority ? "eager" : "lazy"}
-          className="h-full w-full object-cover mix-blend-multiply transition-transform duration-[600ms] ease-[var(--ease-artisan)] group-hover/card:scale-[1.04]"
-        />
+        {image?.src ? (
+          <Image
+            src={image.src}
+            alt=""
+            width={640}
+            height={427}
+            priority={priority}
+            sizes={layout === "list" ? "128px" : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
+            className="h-full w-full object-cover mix-blend-multiply transition-transform duration-[600ms] ease-[var(--ease-artisan)] group-hover/card:scale-[1.04]"
+          />
+        ) : (
+          <span aria-hidden="true" className="block h-full w-full bg-lin-100" />
+        )}
 
         {/* ── Le badge, et ce qu'il devient quand il n'y a pas la place ────
           * `truncate` coupait le mot lui-même : à 390 px en deux colonnes, la
@@ -417,9 +417,9 @@ export function ProductCard({
                    * d'écran entend toujours le poids et le prix. */}
                   <span className="sr-only">
                     {` — portion conseillée : environ ${formatWeight(product.portion.gramsPerPerson * guests)}, de ${formatEuros(
-                      Math.round((product.pricePerKgCents * product.portion.gramsPerPerson * guests) / 1000) * 0.95,
+                      Math.round(((product.pricePerKgCents * product.portion.gramsPerPerson * guests) / 1000) * (1 - TOLERANCE / 100)),
                     )} à ${formatEuros(
-                      Math.round((product.pricePerKgCents * product.portion.gramsPerPerson * guests) / 1000) * 1.05,
+                      Math.round(((product.pricePerKgCents * product.portion.gramsPerPerson * guests) / 1000) * (1 + TOLERANCE / 100)),
                     )}`}
                   </span>
                 </button>

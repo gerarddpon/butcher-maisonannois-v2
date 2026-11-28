@@ -9,6 +9,7 @@ import { env } from "@/core/config/env";
 import { Breadcrumbs } from "@/shared/components/breadcrumbs";
 import { ChipScroller } from "@/shared/ui/chip-scroller";
 import { availabilityForProducts } from "@/portal/services/availability";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/shared/lib/json-ld";
 
 /* Vue « tout le catalogue » : une pseudo-catégorie porte le titre et les
  * facettes communes, sans sous-rayons. Le service applique alors les
@@ -81,8 +82,14 @@ export default async function ShopPage() {
     count: bySubcategory.get(need.key) ?? 0,
   })).filter((need) => need.count > 0 && published.has(`${need.categorySlug}/${need.key}`));
 
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: "Accueil", path: "/" },
+    { name: "Le comptoir", path: "/boutique" },
+  ]);
+
   return (
     <div>
+      <script type="application/ld+json">{serializeJsonLd(breadcrumbs)}</script>
       <Breadcrumbs className="shell pt-5" items={[{ label: "Accueil", href: "/" }, { label: "Le comptoir" }]} />
 
       {/* ── En-tête de la page Boutique GÉNÉRALE ────────────────────────────

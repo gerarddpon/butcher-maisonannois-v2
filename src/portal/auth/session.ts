@@ -14,6 +14,7 @@
  * par le client (spec H7).
  */
 
+import "server-only";
 import { clearVisitorId, readVisitorId } from "./visitor";
 import { claimVisitorFavourites } from "@/portal/services/favourite";
 import { cookies, headers } from "next/headers";

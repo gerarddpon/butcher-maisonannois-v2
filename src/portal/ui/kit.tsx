@@ -221,7 +221,7 @@ export function Block({
      * qui fait exister la carte. */
     <section
       id={id}
-      className={cx("rounded-lg border", tone === "key" ? "portal-zone-key" : "border-lin-200 bg-white", "p-4 sm:p-5")}
+      className={cx("flex h-full flex-col rounded-lg border", tone === "key" ? "portal-zone-key" : "border-lin-200 bg-white", "p-4 sm:p-5")}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 space-y-1">
@@ -230,7 +230,7 @@ export function Block({
         </div>
         {action ? <div className="shrink-0 text-small">{action}</div> : null}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-4 flex flex-1 flex-col">{children}</div>
     </section>
   );
 }

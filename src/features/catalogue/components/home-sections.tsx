@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Category, Product } from "@/core/domain/catalog";
 import type { Store } from "@/core/domain/fulfilment";
@@ -65,18 +66,12 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
            * écran le contenu grandit, il n'est jamais coupé. */
           full
             ? "min-h-[calc(100dvh-var(--header-height))] pb-14 pt-10 lg:pb-16 lg:pt-14"
-            : /* ── HERO COMPACT : un souffle, pas un rembourrage ────────────
-               * En mode compact, le contenu était collé au menu en haut et à
-               * la bande de réassurance en bas (4 px de chaque côté). On lui
-               * donne le petit pas de l'échelle (`py-sm` = 12 px), et rien de
-               * plus : la contrainte du mode compact est de laisser voir les
-               * rayons dans la première fenêtre, un grand rembourrage la
-               * ferait sauter.
-               *
-               * Le haut part de la pile de l'en-tête et non d'une constante :
-               * barre noire affichée ou non, `--site-top-h` est la seule
-               * valeur juste, et elle est déjà mesurée par `site-header`. */
-               "pb-3 pt-3 lg:pb-4 lg:pt-3",
+            : /* ── HERO COMPACT : rythme respirant (~56 px haut / ~40 px bas) ──
+               * Échelle Tailwind responsive sans valeurs fixes en dur :
+               * laisse la vue sur la bande de réassurance et les rayons dès
+               * le premier écran tout en offrant de l'air au contenu et à la
+               * carte vedette. */
+              "pt-10 pb-8 sm:pt-12 sm:pb-9 lg:pt-14 lg:pb-10",
         )}
       >
         {/* Colonne texte */}
@@ -189,19 +184,15 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
               !full && "lg:max-h-[clamp(200px,24vw,280px)]",
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/images/hero-atelier.jpg"
               alt="Côte de bœuf maturée sur le billot de la Maison Annois"
               width={1200}
               height={1100}
-              fetchPriority="high"
+              priority
+              sizes="(min-width: 1024px) 48vw, 100vw"
               className={cn(
                 "w-full object-cover aspect-[16/10] sm:aspect-[4/3]",
-                /* Compact : le cadre est plafonné (24 vw, entre 200 et 280 px)
-                 * et l'image le remplit — c'est ce plafond, et non une hauteur
-                 * fixe, qui garantit que la bande ne pousse pas la suite hors
-                 * de l'écran sur un laptop de 800 px de haut. */
                 full ? "lg:aspect-[10/11]" : "lg:aspect-auto lg:h-full lg:min-h-[200px] lg:object-cover",
               )}
             />
@@ -211,27 +202,25 @@ export function HomeHero({ spotlight }: { spotlight?: Product }) {
           {spotlight && (
             <Link
               href={`/boutique/${spotlight.categorySlug}/${spotlight.slug}`}
-              className="group absolute -bottom-4 left-4 right-4 lg:-bottom-6 flex items-center gap-4 rounded-lg border border-lin-200 bg-white/95 p-3.5 shadow-[var(--shadow-float)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 sm:left-6 sm:right-auto sm:max-w-sm"
+              className="group absolute -bottom-4 left-4 right-4 lg:-bottom-6 flex items-center gap-4 rounded-lg border border-lin-200 bg-white/95 p-3.5 shadow-[var(--shadow-float)] backdrop-blur-md transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-laiton-400 hover:shadow-[var(--shadow-lifted)] sm:left-6 sm:right-auto sm:max-w-sm"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={spotlight.media[0]?.src}
-                alt=""
-                width={80}
-                height={80}
-                className="size-16 shrink-0 rounded-xs object-cover"
-              />
-              <span className="min-w-0">
-                <span className="block text-small font-semibold tracking-[0.02em] text-laiton-700">
-                  La pièce du dimanche
+              {spotlight.media[0]?.src ? (
+                <Image
+                  src={spotlight.media[0].src}
+                  alt=""
+                  width={128}
+                  height={128}
+                  priority
+                  sizes="64px"
+                  className="size-16 shrink-0 rounded-xs object-cover"
+                />
+              ) : null}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2 text-small font-semibold tracking-[0.02em] text-laiton-700">
+                  <span>La pièce du dimanche</span>
+                  <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
                 </span>
-                {/* `truncate` rognait le nom de 3 px à 150 % : « Poulet Fermier
-                  * Label Rouge » mesurait 193 px pour 190 disponibles, la
-                  * vignette de 64 px ne laissant que 190 px au texte. Même
-                  * correction que sur la carte produit : deux lignes plutôt
-                  * qu'un mot coupé net — « Poulet Fermier Label R… » ne se
-                  * devine pas, une ellipse en fin de ligne si. */}
-                <span className="mt-0.5 line-clamp-2 block font-serif text-[0.9375rem] text-ardoise-900">
+                <span className="mt-0.5 line-clamp-2 block font-serif text-[0.9375rem] text-ardoise-900 group-hover:text-bordeaux-700">
                   {spotlight.name}
                 </span>
                 <span className="mt-0.5 block text-caption tabular-nums text-ardoise-500">
@@ -411,13 +400,12 @@ export function EventBand() {
         </div>
 
         <div className="order-1 overflow-hidden rounded-xl lg:order-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/produits/gigot-agneau.jpg"
             alt="Gigot d'agneau ficelé, prêt à être mis en broche"
             width={900}
             height={700}
-            loading="lazy"
+            sizes="(min-width: 1024px) 45vw, 100vw"
             className="aspect-[4/3] w-full object-cover"
           />
         </div>
@@ -500,13 +488,12 @@ export function MaisonBand({ heritage }: { heritage: { year: string; title: stri
     <section className="bg-lin-100">
       <div className="shell grid items-center gap-10 py-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:py-20">
         <div className="relative overflow-hidden rounded-xl">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/hero-atelier.jpg"
             alt="Le billot et les couteaux de l'atelier Annois"
             width={900}
             height={760}
-            loading="lazy"
+            sizes="(min-width: 1024px) 46vw, 100vw"
             className="aspect-[6/5] w-full object-cover"
           />
           <span className="absolute bottom-4 left-4 rounded-pill bg-white/90 px-3 py-1.5 text-small font-semibold tracking-[0.02em] text-ardoise-800 backdrop-blur">
@@ -582,7 +569,10 @@ export function ReviewStrip({ reviews }: { reviews: Review[] }) {
   return (
     <ul className="grid gap-5 md:grid-cols-3">
       {reviews.map((review) => (
-        <li key={review.id} className="flex flex-col rounded-lg border border-lin-200 bg-white p-5">
+        <li
+          key={review.id}
+          className="flex flex-col rounded-lg border border-lin-200 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-minded)]"
+        >
           {/* `aria-label` sur un `div` sans rôle : attribut interdit
             * (`aria-prohibited-attr`, 3 nœuds). Les étoiles sont décoratives,
             * la note est maintenant dite en texte invisible — plus d'ARIA du
@@ -725,15 +715,16 @@ export function ExceptionalRow({ products }: { products: Product[] }) {
               * de la cellule. Sans cette borne, il restait figé à 132 px en
               * confort et il ne restait plus 15 px pour le nom du produit. */}
             <div className="packshot flex size-[5.5rem] max-w-[45%] shrink-0 items-center justify-center overflow-hidden rounded-md">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={product.media[0]?.src}
-                alt=""
-                width={200}
-                height={200}
-                loading="lazy"
-                className="size-full object-contain p-1 mix-blend-multiply transition-transform duration-500 ease-[var(--ease-artisan)] group-hover:scale-105"
-              />
+              {product.media[0]?.src ? (
+                <Image
+                  src={product.media[0].src}
+                  alt=""
+                  width={200}
+                  height={200}
+                  sizes="88px"
+                  className="size-full object-contain p-1 mix-blend-multiply transition-transform duration-500 ease-[var(--ease-artisan)] group-hover:scale-105"
+                />
+              ) : null}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-small font-semibold tracking-[0.02em] text-laiton-700">
@@ -782,13 +773,12 @@ export function RecipeRow({ recipes }: { recipes: { id: string; slug: string; ti
         <li key={recipe.id}>
           <Link href={`/recettes/${recipe.slug}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bordeaux-700">
             <div className="overflow-hidden rounded-lg bg-lin-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={recipe.image}
                 alt=""
                 width={640}
                 height={420}
-                loading="lazy"
+                sizes="(min-width: 768px) 33vw, 100vw"
                 className="aspect-[3/2] w-full object-cover transition-transform duration-[600ms] ease-[var(--ease-artisan)] group-hover:scale-[1.04]"
               />
             </div>
@@ -812,7 +802,7 @@ export function RecipeRow({ recipes }: { recipes: { id: string; slug: string; ti
 
 export function ClosingBand() {
   return (
-    <section className="bg-lin-100/70">
+    <section className="border-t border-lin-200 bg-lin-100/70">
       <div className="shell flex flex-col items-start justify-between gap-7 py-12 md:flex-row md:items-center md:py-14">
         <div>
           <h2 className="text-h3 text-ardoise-900">Une question sur une découpe ?</h2>

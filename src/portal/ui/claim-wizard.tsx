@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Check, ImagePlus, RotateCcw } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { FieldShell, Input, Textarea } from "@/shared/ui/field";
@@ -89,8 +90,8 @@ export function ClaimWizard({
   const railIcons = [<span className="text-small font-semibold">1</span>, <ImagePlus size={18} aria-hidden="true" />, <RotateCcw size={18} aria-hidden="true" />];
 
   const selectable = (on: boolean) =>
-    `grid size-[25px] shrink-0 place-items-center rounded transition-colors ${
-      on ? "bg-[#5C5247] text-white" : "bg-white border border-ardoise-400"
+    `grid size-6 shrink-0 place-items-center rounded transition-colors ${
+      on ? "bg-ardoise-700 text-white" : "border border-ardoise-400 bg-white"
     }`;
 
   return (
@@ -110,7 +111,7 @@ export function ClaimWizard({
               {index < 2 && (
                 <span
                   aria-hidden="true"
-                  className={`absolute right-1/2 top-[18px] h-0.5 w-[calc(100%-44px)] -translate-x-[22px] ${
+                  className={`absolute right-1/2 top-4.5 h-0.5 w-[calc(100%-2.75rem)] -translate-x-5 ${
                     done ? "bg-bordeaux-800" : "bg-lin-400"
                   }`}
                 />
@@ -120,7 +121,7 @@ export function ClaimWizard({
                 className={`relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                   done || active
                     ? "border-bordeaux-800 bg-bordeaux-800 text-lin-50"
-                    : "border-lin-400 bg-[var(--color-zone-50,#fbf9f5)] text-ardoise-500"
+                    : "border-lin-400 bg-lin-50 text-ardoise-500"
                 }`}
               >
                 {done ? (
@@ -129,7 +130,7 @@ export function ClaimWizard({
                   railIcons[index]
                 )}
               </span>
-              <span className={`mt-1.5 text-[16px] ${
+              <span className={`mt-1.5 text-body ${
                 active ? "font-bold" : "font-normal"
               } ${!done && !active ? "text-ardoise-500" : ""}`}>
                 {label}
@@ -143,7 +144,7 @@ export function ClaimWizard({
       <fieldset hidden={step !== 0} className="rounded-xl border border-lin-200 bg-white p-3.5 shadow-[var(--shadow-card)]">
         {/* Le numéro de commande est un titre, pas une légende. La capture
          * montre « CMD-2446 — quel article est concerné ? ». */}
-        <h2 className="text-[22px] font-semibold text-ardoise-900">
+        <h2 className="text-h3 font-semibold text-ardoise-900">
           {reference} — quel article est concerné ?
         </h2>
         <ul className="mt-3 space-y-2">
@@ -153,7 +154,7 @@ export function ClaimWizard({
               <li key={line.lineId}>
                 <label
                   className={`flex cursor-pointer items-center gap-3 rounded-control border p-2.5 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bordeaux-700 ${
-                    on ? "border-ardoise-900 bg-[rgba(169,169,169,0.08)]" : "border-lin-300 bg-white hover:border-ardoise-400"
+                    on ? "border-ardoise-900 bg-lin-100" : "border-lin-300 bg-white hover:border-ardoise-400"
                   }`}
                   onClick={() => setLineId(line.lineId)}
                 >
@@ -169,8 +170,7 @@ export function ClaimWizard({
                     className="sr-only"
                   />
                   {line.image ? (
-                    /* eslint-disable-next-line @next/next/no-img-element -- vignette de référence, déjà optimisée par la source */
-                    <img src={line.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xs object-cover" />
+                    <Image src={line.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xs object-cover" />
                   ) : (
                     <span aria-hidden="true" className="size-14 shrink-0 rounded-xs bg-lin-100" />
                   )}
@@ -210,8 +210,7 @@ export function ClaimWizard({
         {current ? (
           <div className="mt-3 flex items-start gap-3 rounded-control border border-lin-300 bg-lin-50 p-2.5" data-claim-line-recap="">
             {current.image ? (
-              /* eslint-disable-next-line @next/next/no-img-element -- vignette de référence, déjà optimisée par la source */
-              <img src={current.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xs object-cover" />
+              <Image src={current.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xs object-cover" />
             ) : (
               <span aria-hidden="true" className="size-14 shrink-0 rounded-xs bg-lin-100" />
             )}
@@ -233,7 +232,7 @@ export function ClaimWizard({
         ) : null}
 
         <div className="mt-3">
-          <p className="text-[16px] font-semibold text-ardoise-900" id="motif-label">
+          <p className="text-body font-semibold text-ardoise-900" id="motif-label">
             Type de problème
           </p>
           <ul
@@ -246,7 +245,7 @@ export function ClaimWizard({
                 <li key={item.key} onClick={() => setReason(item.key)}>
                   <label
                     className={`flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors ${
-                      on ? "bg-[#78675F] text-lin-50" : "bg-white text-ardoise-900 hover:bg-lin-50"
+                      on ? "bg-ardoise-600 text-lin-50" : "bg-white text-ardoise-900 hover:bg-lin-50"
                     }`}
                   >
                     <input
@@ -276,7 +275,7 @@ export function ClaimWizard({
         </div>
 
         <div className="mt-4">
-          <label htmlFor="weightGrams" className="block text-[16px] font-semibold text-ardoise-900">
+          <label htmlFor="weightGrams" className="block text-body font-semibold text-ardoise-900">
             Poids ou quantité concernée
           </label>
           <div className="relative mt-1 w-full">
@@ -353,7 +352,7 @@ export function ClaimWizard({
               <li key={item.key} onClick={() => setRemedy(item.key)}>
                 <label
                   className={`flex h-full cursor-pointer items-start gap-3 rounded-control border p-3 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bordeaux-700 ${
-                    on ? "border-bordeaux-700 bg-bordeaux-50/40" : "border-lin-300 bg-white hover:border-ardoise-400"
+                    on ? "border-bordeaux-700 bg-bordeaux-100/40" : "border-lin-300 bg-white hover:border-ardoise-400"
                   }`}
                 >
                   <input

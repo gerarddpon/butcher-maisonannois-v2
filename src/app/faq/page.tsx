@@ -4,10 +4,12 @@ import { contentService } from "@/services/content-service";
 import { fulfilmentService } from "@/services/fulfilment-service";
 import { FaqPage } from "@/features/content/faq-page";
 import { openingSentence } from "@/core/rules/hours";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/shared/lib/json-ld";
 
 export const metadata: Metadata = {
   title: "Questions fréquentes",
   description: "Commande, poids et prix, arrhes, retrait et livraison : les réponses de la Maison Annois.",
+  alternates: { canonical: "/faq" },
 };
 
 export default async function Page() {
@@ -18,9 +20,7 @@ export default async function Page() {
   ]);
   if (!page) notFound();
 
-  /* Données structurées FAQPage : mêmes questions que l'accordéon, donc jamais
-   * de divergence entre ce que lit un moteur et ce que lit un client. */
-  const jsonLd = {
+  const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: entries.map((entry) => ({
@@ -30,14 +30,16 @@ export default async function Page() {
     })),
   };
 
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: "Accueil", path: "/" },
+    { name: "Questions fréquentes", path: "/faq" },
+  ]);
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        /* eslint-disable-next-line react/no-danger */
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <FaqPage page={page} hoursLabel={openingSentence(stores)} />
+      <script type="application/ld+json">{serializeJsonLd(breadcrumbs)}</script>
+      <script type="application/ld+json">{serializeJsonLd(faqJsonLd)}</script>
+      <FaqPage page={page} hoursLabel={openingSentence(stores)} entries={entries} />
     </>
   );
 }

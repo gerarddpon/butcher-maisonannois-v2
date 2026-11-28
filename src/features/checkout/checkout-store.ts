@@ -41,13 +41,14 @@ type CheckoutState = {
   reset: () => void;
 };
 
+/* Opt-ins commerciaux par défaut à false (RGPD — consentement libre et explicite). */
 const emptyDraft: CheckoutDraft = {
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
-  marketingOptIn: true,
-  smsOptIn: true,
+  marketingOptIn: false,
+  smsOptIn: false,
   createAccount: false,
   acceptTerms: false,
   paymentChoice: "deposit",

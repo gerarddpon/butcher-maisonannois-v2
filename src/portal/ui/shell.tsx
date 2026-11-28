@@ -157,22 +157,11 @@ export function PortalShell({
      * pas d'un demi-ton. Les pages d'authentification gardent leur propre
      * coque, inchangée. */
     <div
-      /* ══ LE FOND DU PORTAIL PASSE SOUS LE PIED DE PAGE ═════════════════
-       * Le bloc s'arrêtait 128 px au-dessus du pied de page — mesuré sur
-       * `/account/privacy` (contenu 11 229, pied 11 357), `/account` (2 503 /
-       * 2 631) et `/account/orders` (1 957 / 2 085) : constant, donc ce n'est
-       * pas un accident de contenu. Entre les deux, une bande de `lin-50` :
-       * le crème s'interrompait, puis le pied de page commençait.
-       *
-       * C'est le rembourrage BAS qui créait la bande : `pb-12` (48 px) sur
-       * grand écran, `bar-clearance + 2rem` (104 px) ailleurs. Il reste
-       * nécessaire (la barre d'action de téléphone flotte dessus), il ne doit
-       * donc pas disparaître : c'est la PEINTURE qui doit continuer. `-mb-px`
-       * + `overflow-clip` ne suffisent pas pour 128 px ; la marge basse
-       * négative et le débordement clippé, si — la bande est recouverte par
-       * le fond du portail lui-même, sans déplacer le pied de page. */
-      className="portal relative overflow-clip bg-[var(--portal-cream)] pt-[clamp(2rem,1.2rem+2vw,3rem)] pb-[calc(var(--bar-clearance)+2rem)] lg:pb-12"
-      style={{ marginBottom: "calc(-1 * (var(--bar-clearance) + 2rem))", paddingBottom: "calc(var(--bar-clearance) + 2rem)" }}
+      /* Le fond crème du portail est prolongé sur toute la coque par
+       * `AppShell` (`has-[.portal,.portal-auth]:bg-[var(--portal-cream)]`) :
+       * on supprime l'ancienne marge basse négative qui recouvrait la bordure
+       * haute et le rembourrage supérieur du pied de page. */
+      className="portal relative pt-[clamp(2rem,1.2rem+2vw,3rem)] pb-8 lg:pb-12"
     >
       <div className="shell">
         {/* ══ LA BARRE CLIENT ══════════════════════════════════════════════
@@ -498,7 +487,7 @@ export function AuthShell({
    * carte, séparées par un filet : ce sont des portes de sortie, pas des
    * concurrentes du bouton principal. */
   return (
-    <div className="bg-[var(--portal-cream)] pt-[clamp(2rem,1.2rem+2.5vw,3.5rem)] pb-[clamp(2.5rem,1.5rem+3vw,4.5rem)]">
+    <div className="portal-auth bg-[var(--portal-cream)] pt-[clamp(2rem,1.2rem+2.5vw,3.5rem)] pb-[clamp(2.5rem,1.5rem+3vw,4.5rem)]">
       <div className="shell">
         <div className="mx-auto grid max-w-[1120px] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:items-start lg:gap-8">
           <div className="rounded-lg border border-lin-200 bg-white p-5 shadow-[0_1px_2px_rgba(18,19,22,0.05)] sm:p-7">

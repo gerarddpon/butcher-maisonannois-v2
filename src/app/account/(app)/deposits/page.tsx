@@ -8,14 +8,10 @@ import { StatusTable } from "@/portal/ui/pieces";
 import { Block, Callout, DataList, DataRow, EmptyState, LegalNote, Money, PortalLink, PortalPage, shortDate, plural } from "@/portal/ui/kit";
 import { Feedback } from "@/portal/ui/feedback";
 import { PortalStatus } from "@/portal/ui/portal-status";
+import { formatEuros } from "@/core/utils/format";
 
 export const metadata: Metadata = { title: "Arrhes et consignes" };
 export const dynamic = "force-dynamic";
-
-/* KIND_LABEL retiré : la première colonne affiche désormais `line.label`,
- * rédigé par la règle (« Arrhes versées à la commande », « Solde à régler au
- * retrait »). Doubler la nature sous un autre mot n'apportait rien et la
- * colonne « Précision » ne contenait jamais que « arrhes ». */
 
 export default async function DepositsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
@@ -26,6 +22,8 @@ export default async function DepositsPage({ searchParams }: { searchParams: Pro
   const pfand = pfandPolicy();
   const config = getMarketConfig();
   const market = marketSettings(config.defaultMarket);
+  const defaultNature = config.deposit.defaultNature;
+  const activeRuleNote = defaultNature === "arrhes" ? config.deposit.notes.arrhes : config.deposit.notes.acompte;
 
   const liveOrder = orders.find((order) => !["collected", "closed", "cancelled", "no_show"].includes(order.status));
   const outcomes = liveOrder
@@ -38,12 +36,7 @@ export default async function DepositsPage({ searchParams }: { searchParams: Pro
   return (
     <PortalPage
       title="Ce que vous avez versé, et ce qu'il advient"
-      lead={
-        <>
-          Le versement d'avance n'est pas une avance comme les autres : sa nature juridique décide de ce qui se passe en cas de
-          renoncement. Voici la règle appliquée à vos commandes, et son montant.
-        </>
-      }
+      lead={`Le versement d'avance n'est pas une avance comme les autres : sa nature juridique décide de ce qui se passe en cas de renoncement. Voici la règle appliquée à vos commandes (${market.label}, barème ${config.version}) : ${activeRuleNote} Plafond fixé à ${config.deposit.maxDepositPercent} % du panier (doublement plafonné à ${formatEuros(config.deposit.doubleRefundCapCents)}), et ${config.deposit.notes.balance.toLowerCase()}`}
     >
       <div className="space-y-6">
         <Feedback erreur={params.erreur} ok={params.ok} />
@@ -159,21 +152,15 @@ export default async function DepositsPage({ searchParams }: { searchParams: Pro
 
         <Callout tone="legal" title="Arrhes ou acompte : ce que cela change pour vous">
           <p className="text-body leading-relaxed text-ardoise-900">
-            Si vous versez des <strong>arrhes</strong> et que vous annulez, vous perdez ce versement ; si c'est la maison qui annule,
-            elle vous le rend <strong>doublé</strong>. Si vous versez un <strong>acompte</strong> et que vous annulez, vous récupérez
-            votre argent moins le travail déjà fait.
+            « Arrhes » et « acompte » ne s&apos;emploient pas l&apos;un pour l&apos;autre (art. L. 214-1 C. conso.) : si vous versez des{" "}
+            <strong>arrhes</strong> et que vous annulez, vous perdez ce versement ; si c&apos;est la maison qui annule, elle vous le rend{" "}
+            <strong>doublé</strong> (dans la limite de {formatEuros(config.deposit.doubleRefundCapCents)}). Si vous versez un{" "}
+            <strong>acompte</strong> et que vous annulez, vous récupérez votre versement moins le travail déjà engagé.
           </p>
           <p className="mt-2 text-small leading-relaxed text-ardoise-700">
-            Pour cette raison, la nature du versement est écrite sur votre confirmation de commande et rappelée ici, commande par
-            commande — elle n'est jamais devinée.
-          </p>
-        </Callout>
-
-        <Callout tone="legal" title="Un mot sur le vocabulaire">
-          <p>
-            « Arrhes » et « acompte » ne s'emploient pas l'un pour l'autre : les arrhes autorisent le dédit (vous perdez le versement
-            si vous renoncez, la boutique le double si elle renonce), l'acompte non. La mention figure sur votre confirmation de
-            commande.
+            La nature retenue par défaut pour vos commandes ({market.label}, barème {config.version}) est{" "}
+            <strong>{defaultNature === "arrhes" ? "les arrhes" : "l'acompte"}</strong> ; elle figure explicitement sur chaque
+            confirmation de commande et n&apos;est jamais devinée.
           </p>
         </Callout>
 

@@ -1,50 +1,24 @@
 /**
  * ══ INGESTION D'UNE COMMANDE PASSÉE EN BOUTIQUE ═══════════════════════════
  *
- * ── Le trou que ce fichier bouche ──────────────────────────────────────────
- * La boutique et l'espace client étaient deux applications dans la même
- * coquille. Le tunnel de commande écrivait dans un tableau en mémoire du
- * NAVIGATEUR (`mocks/persistence.ts` → `localStorage`) ; le portail lisait un
- * jeu figé importé au build (`mocks/data/orders.ts`). Conséquence mesurée :
- * une commande passée en boutique **n'apparaissait jamais** dans « Mes
- * commandes ». Les deux moitiés ne se parlaient pas.
- *
- * ── Ce que fait ce service ─────────────────────────────────────────────────
- * `ingestOrder` reçoit la commande telle que la boutique l'a conclue, la
- * valide, la range dans le magasin du portail (`orders`), et émet sa facture
- * si elle est due. `services/orders.ts` fusionne ensuite cette table avec le
- * jeu de démonstration : le portail voit donc les commandes réelles EN PLUS
- * de celles du semis, sans que rien ne soit dupliqué.
- *
- * ── Pourquoi le serveur ne recalcule rien ─────────────────────────────────
- * Une commande est un fait accompli. Les prix, les poids et les arrhes sont
- * figés au moment de la conclusion ; les rejouer contre le catalogue
- * d'aujourd'hui donnerait un autre montant que celui que le client a vu, et
- * une facture qui ne correspondrait plus à ce qu'il a payé. Le serveur range,
- * il ne réinterprète pas.
- *
- * ── Ce qu'il refuse, et pourquoi ─────────────────────────────────────────
- *   · une commande sans lignes — une commande vide n'est pas une commande ;
- *   · un montant négatif ou non fini — une erreur d'arithmétique ne doit pas
- *     entrer dans la comptabilité ;
- *   · un doublon de référence — une commande est unique. Un renvoi de
- *     formulaire (double clic, réseau capricieux) ne doit pas créer deux
- *     commandes ni deux factures : la seconde ingestion rend la première.
- *
- * ── Et ce qu'il ne fait PAS ───────────────────────────────────────────────
- * Il n'authentifie pas l'appelant : c'est le rôle de la route (`/api/commandes`),
- * qui lit l'identité dans la session et refuse une commande conclus au nom
- * d'un autre. Un service qui ferait les deux finirait par être appelé
- * ailleurs sans la garde.
+ * Validation Zod stricte + recalcul autoritaire des prix et des arrhes côté
+ * serveur (aucun tarif, remise ou statut avancé envoyé par le navigateur
+ * n'est cru sans vérification contre le catalogue et le moteur de règles).
  */
 
+import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Order } from "@/core/domain/orders";
+import { z } from "zod";
+import type { Order, OrderLine } from "@/core/domain/orders";
 import { normalizeEmail } from "@/portal/auth/tokens";
+import { sanitizePlainText } from "@/core/http/security";
 import { mutateDb, readDb, type StoredOrder } from "@/portal/data/store";
 import { ensureInvoice } from "@/portal/services/documents";
-import { ordersForEmail } from "@/portal/services/orders";
 import { awardOrderPoints, spendWallet, walletUseFor } from "@/portal/services/wallet";
+import { catalogueService } from "@/services/catalogue-service";
+import { rulesService } from "@/services/rules-service";
+import { loyaltyFor } from "@/portal/services/loyalty";
+import { ordersForCustomer } from "@/portal/services/orders";
 
 export type IngestResult =
   | {
@@ -52,42 +26,112 @@ export type IngestResult =
       reference: string;
       created: boolean;
       invoiceNumber: string | null;
-      /** Points effectivement retenus sur la cagnotte, et montant imputé. */
       wallet: { points: number; cents: number };
-      /** Points gagnés sur la part réglée par carte (0 au rejeu). */
       pointsEarned: number;
     }
-  | { ok: false; error: "reference" | "lignes" | "montant" | "adresse" | "conflit" };
+  | { ok: false; error: "reference" | "lignes" | "montant" | "adresse" | "conflit" | "produit" | "statut" };
 
-/** Une référence de commande : `CMD-` suivi de chiffres. */
 const REFERENCE = /^CMD-\d{3,}$/;
 
-/**
- * `order` arrive du navigateur : on ne le croit pas sur parole. Chaque champ
- * dont dépend une écriture comptable est vérifié ici, une fois.
- */
-export async function ingestOrder(order: Order): Promise<IngestResult> {
-  const reference = String(order?.reference ?? "").trim().toUpperCase();
-  if (!REFERENCE.test(reference)) return { ok: false, error: "reference" };
-  if (!Array.isArray(order.lines) || order.lines.length === 0) return { ok: false, error: "lignes" };
+const optionSchema = z.object({
+  optionId: z.string().min(1).max(80),
+  valueId: z.string().min(1).max(80),
+  label: z.string().max(120),
+  surchargeCents: z.number().int().min(0).max(50_000).optional(),
+  extraLeadHours: z.number().int().min(0).max(240).optional(),
+});
 
-  const amounts = [
-    order.estimatedTotalCents,
-    order.paidCents ?? 0,
-    order.balanceDueCents ?? 0,
-    ...order.lines.map((line) => line.estimatedTotalCents ?? 0),
-  ];
-  if (amounts.some((amount) => !Number.isFinite(amount) || amount < 0)) return { ok: false, error: "montant" };
+const orderLineSchema = z.object({
+  id: z.string().min(1).max(80),
+  productId: z.string().min(1).max(80),
+  slug: z.string().min(1).max(120),
+  name: z.string().min(1).max(160),
+  image: z.string().max(300),
+  saleMode: z.enum(["weight", "unit", "bundle"]),
+  quantity: z.number().int().min(1).max(99),
+  pricePerKgCents: z.number().int().min(0).max(1_000_000),
+  estimatedGrams: z.number().int().min(0).max(100_000).nullable(),
+  realGrams: z.number().int().min(0).max(100_000).nullable(),
+  estimatedTotalCents: z.number().int().min(0).max(10_000_000),
+  finalTotalCents: z.number().int().min(0).max(10_000_000).nullable(),
+  varianceCents: z.number().int().nullable(),
+  variancePercent: z.number().nullable(),
+  depositClass: z.enum(["standard", "custom", "exception", "event"]),
+  options: z.array(optionSchema).max(20),
+  note: z.string().max(400).optional(),
+  lineDepositCents: z.number().int().min(0).max(10_000_000),
+});
 
-  const email = normalizeEmail(String(order.customerEmail ?? ""));
-  /* Une commande sans adresse ne peut être ni rattachée à un compte, ni
-   * envoyée, ni facturée. C'est le seul champ d'identité dont tout dépend. */
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "adresse" };
+export const orderIngestSchema = z.object({
+  id: z.string().min(1).max(80),
+  reference: z.string().trim().toUpperCase().regex(REFERENCE),
+  customerId: z.string().min(1).max(80),
+  customerName: z.string().min(1).max(160),
+  customerEmail: z.string().trim().email().max(200),
+  customerPhone: z.string().min(6).max(40),
+  channel: z.enum(["web", "counter", "phone", "marketplace"]).default("web"),
+  status: z.enum(["draft", "pending_payment", "paid_deposit", "confirmed"]).default("confirmed"),
+  mode: z.enum(["pickup", "delivery"]),
+  storeId: z.string().min(1).max(80),
+  storeName: z.string().min(1).max(160),
+  slotId: z.string().min(1).max(120),
+  slotLabel: z.string().min(1).max(160),
+  slotDate: z.string().min(4).max(32),
+  slotStartTime: z.string().min(3).max(16),
+  lines: z.array(orderLineSchema).min(1).max(50),
+  estimatedTotalCents: z.number().int().min(0).max(20_000_000),
+  finalTotalCents: z.number().int().min(0).nullable(),
+  deposit: z.object({
+    amountCents: z.number().int().min(0),
+    balanceCents: z.number().int().min(0),
+    percent: z.number().min(0).max(100),
+    concernedLineIds: z.array(z.string()),
+    appliedRules: z.array(z.unknown()),
+    customerExplanation: z.string(),
+    onlineChoiceAllowed: z.boolean(),
+    counterAllowed: z.boolean(),
+    reasons: z.array(z.string()),
+    ruleVersionId: z.string(),
+    computedAt: z.string(),
+  }),
+  payments: z.array(z.unknown()).max(10),
+  paidCents: z.number().int().min(0).max(20_000_000),
+  walletCents: z.number().int().min(0).max(20_000_000).optional(),
+  balanceDueCents: z.number().int().min(0).max(20_000_000),
+  createdAt: z.string().min(4).max(64),
+  updatedAt: z.string().min(4).max(64),
+  preparationDueAt: z.string().min(4).max(64),
+  timeline: z.array(z.unknown()).max(30),
+  ruleVersionId: z.string().min(1).max(40),
+  securityToken: z.string().min(1).max(120),
+  qrPayload: z.string().min(1).max(240),
+  notes: z.string().max(600).optional(),
+  riskFlags: z.array(z.string()).max(20),
+});
+
+export async function ingestOrder(rawOrder: unknown): Promise<IngestResult> {
+  if (!rawOrder || typeof rawOrder !== "object") return { ok: false, error: "reference" };
+
+  const pre = rawOrder as Partial<Order>;
+  const rawReference = String(pre.reference ?? "").trim().toUpperCase();
+  if (!REFERENCE.test(rawReference)) return { ok: false, error: "reference" };
+  if (!Array.isArray(pre.lines) || pre.lines.length === 0) return { ok: false, error: "lignes" };
+
+  const parsed = orderIngestSchema.safeParse(rawOrder);
+  if (!parsed.success) {
+    const issuePath = parsed.error.issues[0]?.path[0];
+    if (issuePath === "customerEmail") return { ok: false, error: "adresse" };
+    if (issuePath === "status") return { ok: false, error: "statut" };
+    if (issuePath === "lines") return { ok: false, error: "lignes" };
+    return { ok: false, error: "montant" };
+  }
+
+  const order = parsed.data as unknown as Order;
+  const reference = parsed.data.reference;
+  const email = normalizeEmail(parsed.data.customerEmail);
 
   const existing = readDb().orders.find((candidate) => candidate.reference === reference);
   if (existing) {
-    /* Déjà ingérée : c'est un renvoi, pas une nouvelle commande. On rend son
-     * état — y compris sa facture — sans rien réécrire. */
     const invoice = readDb().invoices.find((candidate) => candidate.orderRef === reference && candidate.type === "final");
     const sameOwner = normalizeEmail(existing.customerEmail) === email;
     if (!sameOwner) return { ok: false, error: "conflit" };
@@ -104,106 +148,152 @@ export async function ingestOrder(order: Order): Promise<IngestResult> {
     };
   }
 
-  /* ── La cagnotte, revérifiée ici ───────────────────────────────────────
-   * Le tunnel a annoncé un montant (`order.walletCents`) ; le serveur ne le
-   * croit pas. Il recalcule le plafond avec la même fonction et ne retient que
-   * ce que le solde ET le montant à payer autorisent. Un client qui forge un
-   * `walletCents` de 10 000 € n'obtient rien.
-   *
-   * Le compte se retrouve par l'adresse : c'est la seule clé qui relie une
-   * commande déposée par un invité à un espace client. */
+  /* ── Recalcul autoritaire des lignes contre le catalogue ──────────────── */
+  const resolvedProducts = await Promise.all(order.lines.map((line) => catalogueService.getProduct(line.slug)));
+  const verifiedLines: OrderLine[] = [];
+
+  for (let i = 0; i < order.lines.length; i += 1) {
+    const line = order.lines[i];
+    const product = resolvedProducts[i];
+    if (!product || !product.available) {
+      return { ok: false, error: "produit" };
+    }
+
+    const quantity = Math.max(1, Math.min(99, Math.floor(line.quantity)));
+    const grams = line.estimatedGrams ?? product.portion.defaultGrams;
+    if (product.saleMode === "weight" && (!Number.isFinite(grams) || grams < 50)) {
+      return { ok: false, error: "montant" };
+    }
+
+    const matchedVariant =
+      product.saleMode === "bundle"
+        ? product.variants.find((v) => v.grams === grams) ?? product.variants[0]
+        : undefined;
+
+    const unitTotalCents =
+      product.saleMode === "weight"
+        ? Math.round((product.pricePerKgCents * grams) / 1000)
+        : product.saleMode === "bundle"
+          ? matchedVariant?.priceCents ?? product.unitPriceCents ?? 0
+          : product.unitPriceCents ?? 0;
+
+    const lineTotalCents = unitTotalCents * quantity;
+    if (!Number.isFinite(lineTotalCents) || lineTotalCents <= 0) {
+      return { ok: false, error: "montant" };
+    }
+
+    verifiedLines.push({
+      ...line,
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      image: product.media[0]?.src ?? line.image,
+      saleMode: product.saleMode,
+      quantity,
+      pricePerKgCents: product.pricePerKgCents,
+      estimatedGrams: product.saleMode === "weight" ? grams : line.estimatedGrams,
+      estimatedTotalCents: lineTotalCents,
+      depositClass: product.depositClass,
+      note: line.note ? sanitizePlainText(line.note, 400) : undefined,
+    });
+  }
+
+  const authoritativeTotalCents = verifiedLines.reduce((sum, l) => sum + l.estimatedTotalCents, 0);
+
+  /* ── Vérification des arrhes et de la cagnotte côté serveur ───────────── */
   const account = readDb().customers.find((candidate) => candidate.emailNormalized === email);
+  const tier = account
+    ? ({ nouveau: "new", fiable: "reliable", confiance: "trusted" } as const)[
+        loyaltyFor(account, await ordersForCustomer(email)).tier
+      ] ?? "new"
+    : "new";
+
+  const authoritativeDeposit = await rulesService.simulate({
+    mode: order.mode,
+    storeId: order.storeId,
+    tier,
+    cartTotalCents: authoritativeTotalCents,
+    slotDate: order.slotDate,
+    lines: verifiedLines.map((l) => ({
+      id: l.id,
+      slug: l.slug,
+      depositClass: l.depositClass,
+      estimatedTotalCents: l.estimatedTotalCents,
+      estimatedGrams: l.estimatedGrams ?? 0,
+      quantity: l.quantity,
+      leadTimeHours: 24,
+      badges: [],
+    })),
+  });
+
   const askedWallet = Math.max(0, Math.floor(Number(order.walletCents ?? 0)));
-  const payable = Math.max(0, Number(order.balanceDueCents ?? 0) + Number(order.paidCents ?? 0));
-  const walletUse = account && askedWallet > 0
-    ? walletUseFor({ customerId: account.id, requestedCents: askedWallet, payableCents: payable })
-    : null;
+  const rawCardPaid = Math.max(0, Number(order.paidCents ?? 0) - Math.min(askedWallet, Number(order.paidCents ?? 0)));
+  const cappedCardPaid = Math.min(rawCardPaid, authoritativeTotalCents);
+
+  const walletUse =
+    account && askedWallet > 0
+      ? walletUseFor({ customerId: account.id, requestedCents: askedWallet, payableCents: authoritativeTotalCents })
+      : null;
 
   const now = new Date().toISOString();
-  const stored: StoredOrder = {
+  const baseOrder: StoredOrder = {
     ...order,
     reference,
+    customerName: sanitizePlainText(order.customerName, 160),
     customerEmail: order.customerEmail,
+    customerPhone: sanitizePlainText(order.customerPhone, 40),
+    notes: order.notes ? sanitizePlainText(order.notes, 600) : undefined,
+    lines: verifiedLines,
+    estimatedTotalCents: authoritativeTotalCents,
+    deposit: {
+      ...authoritativeDeposit,
+      amountCents: cappedCardPaid,
+      balanceCents: Math.max(0, authoritativeTotalCents - cappedCardPaid),
+    },
+    paidCents: cappedCardPaid,
+    balanceDueCents: Math.max(0, authoritativeTotalCents - cappedCardPaid),
     emailNormalized: email,
     ingestedAt: now,
   };
 
   mutateDb((db) => {
-    db.orders.push(stored);
+    db.orders.push(baseOrder);
     db.audit.push({
       id: randomUUID(),
       at: now,
       actor: `customer:${email}`,
       action: "order.ingested",
       entity: reference,
-      detail: `${order.lines.length} ligne(s) · ${(order.estimatedTotalCents / 100).toFixed(2)} € · ${order.mode}`,
+      detail: `${verifiedLines.length} ligne(s) · ${(authoritativeTotalCents / 100).toFixed(2)} € · ${order.mode}`,
     });
   });
 
-  /* La facture : `ensureInvoice` ne l'émet qu'une fois la commande réglée, et
-   * il est idempotent. L'appeler ici évite qu'une facture n'apparaisse qu'à la
-   * première visite de l'écran « Factures » — un document comptable ne doit pas
-   * dépendre du fait qu'on ait cliqué au bon endroit. */
-  /* Le débit des points, une fois la commande rangée. Si le solde a bougé
-   * entre-temps (autre onglet), `spendWallet` refuse : la commande reste
-   * valable, la cagnotte n'est simplement pas imputée, et le client le verra
-   * sur son solde. On ne fait jamais échouer une commande pour un programme
-   * de fidélité. */
   let walletSpent = { points: 0, cents: 0 };
   if (account && walletUse && walletUse.applicableCents > 0) {
     const spent = spendWallet({ customerId: account.id, orderRef: reference, amountCents: walletUse.applicableCents });
     if (spent.ok) walletSpent = { points: spent.points, cents: walletUse.applicableCents };
   }
 
-  /* ── Le montant retenu prime sur le montant annoncé ───────────────────
-   * La commande est arrivée avec le `walletCents` calculé dans le tunnel. Si
-   * le serveur n'en a retenu qu'une partie — solde réel plus bas, autre onglet
-   * qui vient de le consommer, montant forgé — c'est **le serveur** qui a
-   * raison, et c'est sa version qui doit être rangée. Sinon la fiche
-   * commanderait « 0 € restant » pendant que la cagnotte, elle, n'a pas été
-   * débitée : un écart de caisse invisible.
-   *
-   * Le règlement carte, lui, ne bouge pas : il a été encaissé pour de vrai.
-   * Seule la part cagnotte est réécrite, et les totaux suivent. */
-  /* La comparaison porte sur ce que la COMMANDE annonce, pas sur le plafond :
-   * une commande qui demande 9 999 € alors que le serveur n'en retient que
-   * 0,88 € doit être réécrite — c'était le défaut, la réponse disait juste et
-   * la fiche gardait le montant forgé. */
-  const settled: StoredOrder = walletSpent.cents === askedWallet
-    ? stored
-    : (() => {
-        const cardCents = Math.max(0, Number(stored.paidCents ?? 0) - Math.min(askedWallet, Number(stored.paidCents ?? 0)));
-        const paid = cardCents + walletSpent.cents;
-        return {
-          ...stored,
-          walletCents: walletSpent.cents,
-          paidCents: paid,
-          balanceDueCents: Math.max(0, Number(stored.estimatedTotalCents ?? 0) - paid),
-          deposit: stored.deposit
-            ? { ...stored.deposit, balanceCents: Math.max(0, Number(stored.estimatedTotalCents ?? 0) - paid) }
-            : stored.deposit,
-        } as StoredOrder;
-      })();
+  const finalPaid = Math.min(authoritativeTotalCents, cappedCardPaid + walletSpent.cents);
+  const settled: StoredOrder = {
+    ...baseOrder,
+    walletCents: walletSpent.cents,
+    paidCents: finalPaid,
+    balanceDueCents: Math.max(0, authoritativeTotalCents - finalPaid),
+    deposit: {
+      ...baseOrder.deposit,
+      balanceCents: Math.max(0, authoritativeTotalCents - finalPaid),
+    },
+  };
 
-  if (settled !== stored) {
-    mutateDb((db) => {
-      const index = db.orders.findIndex((candidate) => candidate.reference === reference);
-      if (index >= 0) db.orders[index] = settled;
-    });
-  }
+  mutateDb((db) => {
+    const index = db.orders.findIndex((candidate) => candidate.reference === reference);
+    if (index >= 0) db.orders[index] = settled;
+  });
 
-  /* ── Les points de la commande ────────────────────────────────────────
-   * Sans cette ligne, la cagnotte du client ne se rechargeait jamais : le
-   * tunnel savait la dépenser, personne ne la nourrissait, et l'écran
-   * « Cagnotte » n'affichait que le solde de démonstration. On crédite sur
-   * l'argent RÉELLEMENT versé par carte — payer avec des points ne rapporte
-   * pas de points, sinon le programme s'auto-alimente.
-   *
-   * `awardOrderPoints` est idempotente (une seule entrée par commande) : le
-   * rejeu du dépôt ne recrédite pas. */
   let earned = 0;
   if (account) {
-    const cardPaid = Math.max(0, Number(settled.paidCents ?? 0) - walletSpent.cents);
+    const cardPaid = Math.max(0, settled.paidCents - walletSpent.cents);
     earned = awardOrderPoints({ customerId: account.id, orderRef: reference, paidCents: cardPaid });
   }
 
@@ -218,7 +308,6 @@ export async function ingestOrder(order: Order): Promise<IngestResult> {
   };
 }
 
-/** Les commandes ingérées pour une adresse — sert à la fusion du portail. */
 export function storedOrdersForEmail(email: string): StoredOrder[] {
   const normalized = normalizeEmail(email);
   return readDb()
@@ -226,7 +315,6 @@ export function storedOrdersForEmail(email: string): StoredOrder[] {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
-/** La commande ingérée d'une référence, ou `null`. */
 export function storedOrder(reference: string): StoredOrder | null {
   const wanted = reference.trim().toUpperCase();
   return readDb().orders.find((order) => order.reference === wanted) ?? null;

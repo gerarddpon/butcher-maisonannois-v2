@@ -1,0 +1,68 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   JETONS SÉMANTIQUES & CONSOLIDATION TYPOGRAPHIQUE (Design Pass)
+   Relie les variables `next/font/local` aux piles Tailwind v4 et fournit
+   les jetons sémantiques manquants (sans hex ni px magiques dans les composants).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Piles typographiques liées aux variables `next/font/local` */
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", system-ui, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-portal-heading: var(--font-plus-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-portal-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-portal-conversation: var(--font-dejavu), var(--font-inter), system-ui, sans-serif;
+
+  /* Jetons sémantiques de marque, états et conteneurs */
+  --color-primary: var(--color-bordeaux-700);
+  --color-primary-hover: var(--color-bordeaux-800);
+  --color-muted: var(--color-ardoise-500);
+  --color-destructive: var(--color-danger-600);
+  --color-success: var(--color-sauge-700);
+  --color-warning: var(--color-ocre-700);
+  --color-info: var(--color-info-700);
+
+  /* Tons réservés aux parcours de réclamation/atelier (remplacent les hex en dur) */
+  --color-atelier-dark: #2c020c;
+  --color-atelier-dark-hover: #1a0106;
+  --color-atelier-taupe: #5c5247;
+  --color-atelier-taupe-soft: #78675f;
+  --color-selection-tint: rgba(169, 169, 169, 0.08);
+
+  /* Conteneurs unifiés */
+  --container-shell: 80rem;
+  --container-checkout: 75rem;
+  --container-header: 90rem;
+}
+
+@layer utilities {
+  .bg-atelier-dark {
+    background-color: var(--color-atelier-dark);
+  }
+  .hover\:bg-atelier-dark-hover:hover {
+    background-color: var(--color-atelier-dark-hover);
+  }
+  .bg-atelier-taupe {
+    background-color: var(--color-atelier-taupe);
+  }
+  .bg-atelier-taupe-soft {
+    background-color: var(--color-atelier-taupe-soft);
+  }
+  .bg-selection-tint {
+    background-color: var(--color-selection-tint);
+  }
+  .shell-checkout {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--container-checkout);
+    padding-inline: var(--gutter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .rise-in,
+  .stamp,
+  .fly-to-cart {
+    animation: none !important;
+  }
+}

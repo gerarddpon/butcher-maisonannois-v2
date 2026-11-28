@@ -590,22 +590,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </Block>
         )}
 
-        {/* ── 2. Le solde, qualifié ───────────────────────────────────────────
-          * DEUX sections pleine largeur, toujours.
-          *
-          * Elles étaient dans une grille `md:grid-cols-2` : « Solde à régler
-          * au retrait » et « Vos documents » se partageaient la largeur en
-          * deux colonnes. Sur un écran large, chacune laissait donc la moitié
-          * de la page vide dès qu'elle portait peu de lignes — le cas exact
-          * que décrit la consigne : quand le prochain retrait vient d'être
-          * annulé, la section 1 disparaît, et les deux suivantes restaient
-          * pourtant côte à côte, comme deux moitiés d'une rangée orpheline.
-          *
-          * Empilées, elles occupent la largeur disponible quelle que soit la
-          * situation — présence ou absence de la section 1, nombre de
-          * documents, solde vide ou non. Le contenu décide de la hauteur, plus
-          * la grille. */}
-        <div className="grid gap-4">
+        {/* ── 2. Solde & documents sur une rangée à deux colonnes (md/lg) ──
+          * Aligné avec la rangée « Vos préférences / Votre statut » juste en
+          * dessous pour une grille cohérente et équilibrée sur tablettes et
+          * ordinateurs. */}
+        <div className="grid gap-4 md:grid-cols-2">
           <Block title="Solde à régler au retrait" tone="plain">
             {pendingBalance.length === 0 ? (
               <p className="text-small leading-relaxed text-ardoise-600">
@@ -635,7 +624,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </DataList>
               </>
             )}
-            <div className="mt-4">
+            <div className="mt-auto pt-4">
               {/* ACC-02 / C-06 — on ne fusionne pas « arrhes » et « acompte » :
                 * ce sont deux qualifications juridiques distinctes (L. 214-1,
                 * double restitution pour les arrhes, simple restitution pour
@@ -658,7 +647,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               />
               <DataRow label="Commandes depuis l'ouverture du compte" value={`${orders.length}`} />
             </DataList>
-            <div className="mt-4">
+            <div className="mt-auto pt-4">
               <PortalLink href="/account/documents" variant="quiet">
                 Ouvrir l'archive des factures
               </PortalLink>

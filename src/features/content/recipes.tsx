@@ -1,22 +1,12 @@
-"use client";
-
-import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { useServiceQuery } from "@/shared/lib/use-service";
-import { contentService } from "@/services/content-service";
-import { catalogueService } from "@/services/catalogue-service";
 import type { Product } from "@/core/domain/catalog";
 import type { Recipe } from "@/core/domain/orders";
 import { formatDuration, formatEuros } from "@/core/utils/format";
-import { Skeleton } from "@/shared/ui";
 
-/* Recettes : chaque ingrédient renvoie vers la découpe correspondante du
- * catalogue, avec le poids conseillé pour le nombre de convives.
- *  Refonte : grille éditoriale (photo + texte, sans carte), fiche recette en
- *  deux colonnes avec ingrédients collants et étapes numérotées en filet. */
-export function RecipesIndex() {
-  const { data: recipes, loading } = useServiceQuery(() => contentService.getRecipes(), []);
-
+/* Recettes : rendues côté serveur (RSC) avec `next/image` optimisé.
+ * Chaque ingrédient renvoie vers la découpe correspondante du catalogue. */
+export function RecipesIndex({ recipes }: { recipes: Recipe[] }) {
   return (
     <div className="shell-wide py-10 lg:py-14">
       <header className="max-w-2xl">
@@ -28,32 +18,24 @@ export function RecipesIndex() {
         </p>
       </header>
 
-      {loading && (
-        <ul className="mt-10 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((index) => (
-            <li key={index}>
-              <Skeleton className="aspect-[3/2] w-full rounded-lg" />
-            </li>
-          ))}
-        </ul>
-      )}
-
       <ul className="mt-10 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-        {(recipes ?? []).map((recipe: Recipe) => (
+        {recipes.map((recipe, index) => (
           <li key={recipe.id}>
             <Link
               href={`/recettes/${recipe.slug}`}
               className="group block h-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bordeaux-700"
             >
-              <div className="overflow-hidden rounded-lg bg-lin-100">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="relative aspect-[3/2] w-full overflow-hidden rounded-lg bg-lin-100">
+                <Image
                   src={recipe.image}
                   alt=""
-                  className="aspect-[3/2] w-full object-cover transition-transform duration-[600ms] ease-[var(--ease-artisan)] group-hover:scale-[1.04]"
+                  fill
+                  priority={index < 3}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-[600ms] ease-[var(--ease-artisan)] group-hover:scale-[1.04]"
                 />
               </div>
-              <p className="mt-3.5 text-caption tabular-nums text-ardoise-400">
+              <p className="mt-3.5 text-caption tabular-nums text-ardoise-500">
                 {formatDuration(recipe.prepMinutes + recipe.cookMinutes)}
                 <span className="px-1.5 text-ardoise-300" aria-hidden="true">·</span>
                 {recipe.servings} convives
@@ -70,20 +52,8 @@ export function RecipesIndex() {
   );
 }
 
-export function RecipeDetail({ slug }: { slug: string }) {
-  const { data: recipe } = useServiceQuery(() => contentService.getRecipe(slug), [slug]);
-  const { data: catalogue } = useServiceQuery(() => catalogueService.getProducts(), []);
-
-  if (!recipe) {
-    return (
-      <div className="shell-wide py-16">
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="mt-4 h-64 w-full rounded-lg" />
-      </div>
-    );
-  }
-
-  const bySlug = new Map<string, Product>((catalogue?.items ?? []).map((product) => [product.slug, product]));
+export function RecipeDetail({ recipe, products }: { recipe: Recipe; products: Product[] }) {
+  const bySlug = new Map<string, Product>(products.map((product) => [product.slug, product]));
 
   return (
     <article className="shell-wide py-10 lg:py-14">
@@ -103,13 +73,18 @@ export function RecipeDetail({ slug }: { slug: string }) {
         <p className="measure mt-3 text-lead leading-relaxed text-ardoise-600">{recipe.subtitle}</p>
       </header>
 
-      <div className="mt-8 overflow-hidden rounded-xl bg-lin-100">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={recipe.image} alt={`${recipe.title} — plat dressé`} className="aspect-[16/9] w-full object-cover" />
+      <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-xl bg-lin-100">
+        <Image
+          src={recipe.image}
+          alt={`${recipe.title} — plat dressé`}
+          fill
+          priority
+          sizes="(min-width: 1280px) 1280px, 100vw"
+          className="object-cover"
+        />
       </div>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-16">
-        {/* Ingrédients */}
         <section aria-labelledby="ingredients" className="lg:sticky lg:top-28">
           <h2 id="ingredients" className="text-h3 text-ardoise-900">
             Ingrédients
@@ -155,7 +130,6 @@ export function RecipeDetail({ slug }: { slug: string }) {
           )}
         </section>
 
-        {/* Préparation */}
         <section aria-labelledby="etapes">
           <h2 id="etapes" className="text-h3 text-ardoise-900">
             Préparation
@@ -164,7 +138,7 @@ export function RecipeDetail({ slug }: { slug: string }) {
             {recipe.steps.map((step, index) => (
               <li key={step.slice(0, 20)} className="flex gap-5 border-t border-lin-200 py-5 first:border-t-0 first:pt-0">
                 <span
-                  className="w-7 shrink-0 pt-1 font-serif text-small tabular-nums text-laiton-600"
+                  className="w-7 shrink-0 pt-1 font-serif text-small tabular-nums text-laiton-700"
                   aria-hidden="true"
                 >
                   {String(index + 1).padStart(2, "0")}

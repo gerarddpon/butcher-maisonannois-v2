@@ -30,6 +30,8 @@
  */
 
 import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { isSameOriginRequest } from "@/core/http/security";
 import { currentCustomer } from "@/portal/auth/session";
 import { issueVisitorId, readVisitorId } from "@/portal/auth/visitor";
 import {
@@ -48,6 +50,10 @@ export const revalidate = 0;
 
 const NO_STORE = { "Cache-Control": "no-store, max-age=0", Vary: "Cookie" } as const;
 const MAX_SLUG = 120;
+const favouritesPostSchema = z.union([
+  z.object({ clear: z.literal(true) }),
+  z.object({ slug: z.string().trim().min(1).max(MAX_SLUG) }),
+]);
 
 /* ── Limite de débit ───────────────────────────────────────────────────────
  * En mémoire du processus : suffisant pour couper un cœur bloqué, honnête sur
@@ -125,12 +131,22 @@ export async function GET(request: NextRequest) {
  * identifiant signé.
  */
 export async function POST(request: NextRequest) {
-  let payload: { slug?: unknown; clear?: unknown };
+  if (!isSameOriginRequest(request)) {
+    return json({ error: "Origine non autorisée.", code: "FORBIDDEN_ORIGIN" }, 403);
+  }
+
+  let rawPayload: unknown;
   try {
-    payload = (await request.json()) as typeof payload;
+    rawPayload = await request.json();
   } catch {
     return json({ error: "Requête illisible.", code: "INVALID_BODY" }, 400);
   }
+
+  const parsed = favouritesPostSchema.safeParse(rawPayload);
+  if (!parsed.success) {
+    return json({ error: "Référence de pièce invalide.", code: "INVALID_SLUG" }, 400);
+  }
+  const payload = parsed.data;
 
   const { owner, isVisitor } = await resolveOwner();
   const key = owner ? `${owner.kind}:${owner.id}` : "anonymous";
@@ -146,12 +162,12 @@ export async function POST(request: NextRequest) {
     effective = ownerOf.visitor(visitorId);
   }
 
-  if (payload.clear === true) {
+  if ("clear" in payload && payload.clear === true) {
     const cleared = await clearFavourites(effective);
     return json({ cleared });
   }
 
-  const slug = typeof payload.slug === "string" ? payload.slug.trim() : "";
+  const slug = "slug" in payload ? payload.slug : "";
   if (!slug || slug.length > MAX_SLUG) {
     return json({ error: "Référence de pièce invalide.", code: "INVALID_SLUG" }, 400);
   }
@@ -174,6 +190,9 @@ export async function POST(request: NextRequest) {
  * composant qui veut l'état sûr peut appeler `DELETE` sans risquer d'ajouter.
  */
 export async function DELETE(request: NextRequest) {
+  if (!isSameOriginRequest(request)) {
+    return json({ error: "Origine non autorisée.", code: "FORBIDDEN_ORIGIN" }, 403);
+  }
   const { owner } = await resolveOwner();
   if (!owner) {
     /* Rien à retirer : un visiteur inconnu a un carnet vide. On ne dépose pas

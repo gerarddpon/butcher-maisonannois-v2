@@ -301,8 +301,8 @@ export function PhotoUploader({
             htmlFor="claim-photos"
             aria-disabled={disabled || remaining <= 0 ? true : undefined}
             className={[
-              "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md bg-[#2C020C] px-4 text-small font-semibold text-white transition-colors",
-              disabled || remaining <= 0 ? "pointer-events-none opacity-50" : "hover:bg-[#1a0106]",
+              "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md bg-bordeaux-800 px-4 text-small font-semibold text-white transition-colors",
+              disabled || remaining <= 0 ? "pointer-events-none opacity-50" : "hover:bg-bordeaux-900",
             ].join(" ")}
           >
             <svg
@@ -311,9 +311,9 @@ export function PhotoUploader({
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               aria-hidden="true"
             >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

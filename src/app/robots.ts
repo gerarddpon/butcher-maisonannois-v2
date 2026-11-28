@@ -1,15 +1,18 @@
 import type { MetadataRoute } from "next";
+import { siteOrigin } from "@/shared/lib/json-ld";
 
-/* Le panier et le compte ne sont pas indexables ; le reste l'est. */
+/* Le panier, le tunnel, le compte et le suivi privé sont exclus de l'indexation. */
 export default function robots(): MetadataRoute.Robots {
+  const origin = siteOrigin();
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/panier", "/commande", "/account", "/track"],
+        disallow: ["/panier", "/commande", "/account", "/track", "/api"],
       },
     ],
-    sitemap: "https://maison-annois.example/sitemap.xml",
+    sitemap: `${origin}/sitemap.xml`,
+    host: origin,
   };
 }

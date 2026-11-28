@@ -5,7 +5,7 @@ import { MobileActionBar } from "@/features/layout/mobile-action-bar";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col has-[.portal,.portal-auth]:bg-[var(--portal-cream)]">
       <SiteHeader />
       <main
         id="contenu"

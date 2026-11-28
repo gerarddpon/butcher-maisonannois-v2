@@ -1,17 +1,12 @@
-/**
- * Garde de session — le seul chemin par lequel une page du portail obtient
- * l'identité du client (spec H7 : « server-side checks, never trust the client »).
- *
- * `requireCustomer()` redirige vers la connexion en conservant la destination,
- * sans jamais la placer dans un cookie : un paramètre `?suite=` est suffisant et
- * se vérifie au retour (chemin interne uniquement, pour éviter une redirection
- * ouverte).
- */
-
+import "server-only";
 import { redirect } from "next/navigation";
 import { currentSession } from "./session";
 import type { PortalCustomer } from "@/portal/data/store";
 
+/**
+ * Garde de session serveur (défense en profondeur avec `src/middleware.ts`).
+ * Rejette toute URL externe sur `suite` pour empêcher les redirections ouvertes.
+ */
 export async function requireCustomer(next = "/account"): Promise<PortalCustomer> {
   const context = await currentSession();
   if (!context) redirect(`/account/login?suite=${encodeURIComponent(safeNext(next))}`);

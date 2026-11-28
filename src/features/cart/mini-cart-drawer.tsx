@@ -1,23 +1,24 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore, cartSubtotalCents, cartItemCount, slowestLine } from "./cart-store";
 import { Button, Dialog, ProgressBar, Stepper } from "@/shared/ui";
+import { toast } from "@/shared/ui/toast";
 import { formatEuros, formatWeight } from "@/core/utils/format";
 import { env } from "@/core/config/env";
 import type { Product } from "@/core/domain/catalog";
+import type { CartLine } from "@/core/domain/orders";
 import { catalogueService } from "@/services/catalogue-service";
 import { PROVISIONAL_FREE_ABOVE_CENTS } from "@/features/cart/delivery-thresholds";
 
-
-/* Tiroir panier : lignes éditables, prix ajusté après pesée, jauge de
- * livraison offerte, avertissement de délai, réassurance. */
-
+/* Tiroir panier : lignes éditables, suppression avec annulation (Undo),
+ * next/image optimisé, jauge de livraison offerte et avertissement de délai. */
 export function MiniCartDrawer() {
   const router = useRouter();
-  const { lines, drawerOpen, closeDrawer, removeLine, updateLineQuantity, fulfilment } = useCartStore();
+  const { lines, drawerOpen, closeDrawer, removeLine, restoreLine, updateLineQuantity, fulfilment } = useCartStore();
   const [suggestions, setSuggestions] = React.useState<Product[]>([]);
 
   React.useEffect(() => {
@@ -27,6 +28,19 @@ export function MiniCartDrawer() {
       .then((result) => setSuggestions(result.items.filter((p) => !lines.some((l) => l.slug === p.slug)).slice(0, 2)))
       .catch(() => setSuggestions([]));
   }, [drawerOpen, lines]);
+
+  const handleRemove = (line: CartLine, index: number) => {
+    removeLine(line.id);
+    toast({
+      tone: "info",
+      title: `${line.name} retiré du panier`,
+      description: "Vous pouvez annuler ce retrait si c'était une erreur.",
+      action: {
+        label: "Annuler",
+        onClick: () => restoreLine(line, index),
+      },
+    });
+  };
 
   const subtotal = cartSubtotalCents(lines);
   const count = cartItemCount(lines);
@@ -45,11 +59,14 @@ export function MiniCartDrawer() {
         lines.length > 0 ? (
           <div className="space-y-3">
             <div className="flex items-baseline justify-between">
-              <span className="text-small text-ardoise-500">Total estimé <span className="text-caption">(TTC)</span></span>
-              <span className="text-[1.375rem] font-semibold tabular-nums text-bordeaux-700">environ {formatEuros(subtotal)}</span>
+              <span className="text-small text-ardoise-500">
+                Total estimé <span className="text-caption">(TTC)</span>
+              </span>
+              <span className="text-h3 font-semibold tabular-nums text-bordeaux-700">environ {formatEuros(subtotal)}</span>
             </div>
             <p className="text-caption text-ardoise-500">
-              Montant définitif entre {formatEuros(Math.floor(subtotal * 0.95))} et {formatEuros(Math.ceil(subtotal * 1.05))} après pesée (tolérance ±5 %).
+              Montant définitif entre {formatEuros(Math.floor(subtotal * 0.95))} et{" "}
+              {formatEuros(Math.ceil(subtotal * 1.05))} après pesée (tolérance ±5 %).
             </p>
             <Button
               fullWidth
@@ -67,7 +84,7 @@ export function MiniCartDrawer() {
                 closeDrawer();
                 router.push("/boutique");
               }}
-              className="w-full text-center text-caption font-medium text-ardoise-600 transition-colors hover:text-ardoise-900"
+              className="min-h-11 w-full text-center text-caption font-medium text-ardoise-600 transition-colors hover:text-ardoise-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordeaux-700"
             >
               Continuer mes achats
             </button>
@@ -81,7 +98,13 @@ export function MiniCartDrawer() {
           <p className="measure-tight mx-auto mt-2 text-small text-ardoise-500">
             Commencez par une côte de bœuf maturée, ou demandez conseil à un boucher au {env.brand.phone}.
           </p>
-          <Button className="mt-5" onClick={() => { closeDrawer(); router.push("/boutique"); }}>
+          <Button
+            className="mt-5"
+            onClick={() => {
+              closeDrawer();
+              router.push("/boutique");
+            }}
+          >
             Découvrir le comptoir
           </Button>
         </div>
@@ -91,28 +114,35 @@ export function MiniCartDrawer() {
             <div className="rounded-lg bg-laiton-100/70 p-3.5 text-caption text-ardoise-700">
               <p className="font-semibold text-ardoise-900">Où souhaitez-vous être livré ?</p>
               <p className="mt-1 leading-relaxed">
-                Choisissez le retrait ou la livraison depuis l'en-tête : les créneaux et les délais s'adaptent à votre
-                panier.
+                Choisissez le retrait ou la livraison depuis l&apos;en-tête : les créneaux et les délais s&apos;adaptent
+                à votre panier.
               </p>
             </div>
           )}
 
-          <ul className="divide-y divide-lin-200">
-            {lines.map((line) => (
+          <ul className="divide-y divide-lin-200" aria-live="polite">
+            {lines.map((line, index) => (
               <li key={line.id} className="flex gap-3 py-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="packshot-flat flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md ring-1 ring-lin-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={line.image} alt="" width={128} height={128} className="size-full object-contain p-1 mix-blend-multiply" />
+                <span className="packshot-flat relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md ring-1 ring-lin-200">
+                  {line.image ? (
+                    <Image
+                      src={line.image}
+                      alt=""
+                      width={128}
+                      height={128}
+                      sizes="64px"
+                      className="size-full object-contain p-1 mix-blend-multiply"
+                    />
+                  ) : null}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-small font-semibold leading-snug text-ardoise-900">{line.name}</p>
                     <button
                       type="button"
-                      onClick={() => removeLine(line.id)}
+                      onClick={() => handleRemove(line, index)}
                       aria-label={`Retirer ${line.name} du panier`}
-                      className="-mr-1 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-ardoise-400 hover:bg-lin-100 hover:text-danger-700"
+                      className="-mr-1 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-full text-ardoise-500 hover:bg-lin-100 hover:text-danger-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordeaux-700"
                     >
                       <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.5" fill="none" aria-hidden="true">
                         <path d="M3 3l8 8M11 3l-8 8" />
@@ -143,7 +173,7 @@ export function MiniCartDrawer() {
                     </span>
                   </div>
                   {line.saleMode === "weight" && (
-                    <p className="mt-1.5 inline-block text-caption text-ardoise-400">Prix ajusté après pesée</p>
+                    <p className="mt-1.5 inline-block text-caption text-ardoise-500">Prix ajusté après pesée</p>
                   )}
                 </div>
               </li>
@@ -176,7 +206,7 @@ export function MiniCartDrawer() {
 
           {suggestions.length > 0 && (
             <div className="border-t border-lin-200 pt-3">
-              <p className="text-small font-semibold tracking-[0.02em] text-ardoise-400">On ajoute souvent</p>
+              <p className="text-small font-semibold tracking-[0.02em] text-ardoise-500">On ajoute souvent</p>
               <ul className="mt-2 space-y-2">
                 {suggestions.map((product) => (
                   <li key={product.slug}>
@@ -185,11 +215,21 @@ export function MiniCartDrawer() {
                       onClick={closeDrawer}
                       className="flex items-center gap-2.5 rounded-md p-1.5 transition-colors hover:bg-lin-100"
                     >
-                      <span className="packshot-flat flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xs ring-1 ring-lin-200">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={product.media[0]?.src} alt="" width={88} height={88} className="size-full object-contain p-0.5 mix-blend-multiply" />
+                      <span className="packshot-flat relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xs ring-1 ring-lin-200">
+                        {product.media[0]?.src ? (
+                          <Image
+                            src={product.media[0].src}
+                            alt=""
+                            width={88}
+                            height={88}
+                            sizes="44px"
+                            className="size-full object-contain p-0.5 mix-blend-multiply"
+                          />
+                        ) : null}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-caption font-semibold text-ardoise-900">{product.name}</span>
+                      <span className="min-w-0 flex-1 truncate text-caption font-semibold text-ardoise-900">
+                        {product.name}
+                      </span>
                       <span className="text-caption tabular-nums text-bordeaux-700">
                         {formatEuros(product.fromPriceCents ?? product.pricePerKgCents)}
                       </span>

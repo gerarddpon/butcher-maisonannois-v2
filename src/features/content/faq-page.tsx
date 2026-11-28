@@ -2,56 +2,31 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useServiceQuery } from "@/shared/lib/use-service";
-import { contentService } from "@/services/content-service";
 import type { FaqEntry, PageContent } from "@/services/content-service";
 import { cn } from "@/shared/lib/cn";
 import { env } from "@/core/config/env";
-import { AccordionTrigger, Skeleton } from "@/shared/ui";
+import { AccordionTrigger } from "@/shared/ui";
 import { IconPhone, IconSearch } from "@/shared/ui/icons";
 import { anchorId } from "@/core/http/anchor-id";
 
-/* FAQ : accordéons natifs (details/summary) — accessibles au clavier et aux
- * lecteurs d'écran sans JavaScript, recherche plein texte locale.
- *  Refonte : une seule colonne de lecture, groupes en filets fins, champ de
- *  filtre en pilule ; plus de cartes empilées dans des cartes. */
-export function FaqPage({ page, hoursLabel }: { page: PageContent; hoursLabel: string }) {
-  const { data: faq, loading } = useServiceQuery(() => contentService.getFaq(), []);
+/* FAQ interactive : reçoit ses entrées pré-rendues depuis le composant serveur
+ * (supprime le double appel client et la course d'ancre au chargement). */
+export function FaqPage({
+  page,
+  hoursLabel,
+  entries,
+}: {
+  page: PageContent;
+  hoursLabel: string;
+  entries: FaqEntry[];
+}) {
   const [query, setQuery] = React.useState("");
 
-
-  const entries = faq ?? [];
   const categories = [...new Set(entries.map((entry) => entry.category))];
   const normalized = query.trim().toLowerCase();
   const visible = entries.filter(
     (entry) => !normalized || `${entry.question} ${entry.answer}`.toLowerCase().includes(normalized),
   );
-
-  /* ── Correctif d'ancre, relevé par CNT-02 ───────────────────────────────
-   * Un lien qui vise `#faq-Poids%20%26%20prix` (les mentions « ±5 % » du
-   * site pointent ici) n'arrivait pas à sa section. La raison n'est pas dans
-   * le lien : la FAQ rend des squelettes au premier passage, charge ses
-   * questions dans un effet, puis rend les sections. Le navigateur, lui,
-   * résout le fragment AU CHARGEMENT — c'est-à-dire au moment où la cible
-   * n'existe pas encore. Le défilement ne se rejoue pas ensuite, et le client
-   * atterrit en haut de la page en croyant que le lien est mort.
-   *
-   * On rejoue donc la résolution une fois les questions rendues. On ne le
-   * fait qu'une fois (`ref`), et seulement s'il y a un fragment : sinon une
-   * arrivée normale déplacerait la page sans raison.
-   */
-  const ancreRejouee = React.useRef(false);
-  React.useEffect(() => {
-    if (loading || ancreRejouee.current || !entries.length) return;
-    ancreRejouee.current = true;
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (!id) return;
-    const cible = document.getElementById(id);
-    if (!cible) return;
-    /* `scrollIntoView` plutôt que `location.hash = …` : réaffecter le même
-     * fragment ne déclenche aucun défilement dans la plupart des moteurs. */
-    cible.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
-  }, [loading, entries.length]);
 
   return (
     <div className="shell-wide py-10 lg:py-14">
@@ -85,15 +60,7 @@ export function FaqPage({ page, hoursLabel }: { page: PageContent; hoursLabel: s
         </p>
       </div>
 
-      {loading && (
-        <div className="mt-8 space-y-3">
-          {[0, 1, 2].map((index) => (
-            <Skeleton key={index} className="h-16 w-full rounded-md" />
-          ))}
-        </div>
-      )}
-
-      {!loading && visible.length === 0 && (
+      {visible.length === 0 && (
         <div className="mt-12 zone-block px-6 py-10 text-center">
           <p className="text-h3 text-ardoise-900">Aucune réponse ne correspond</p>
           <p className="measure-tight mx-auto mt-2 text-small leading-relaxed text-ardoise-600">
@@ -103,25 +70,6 @@ export function FaqPage({ page, hoursLabel }: { page: PageContent; hoursLabel: s
       )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
-        {/* ── Sommaire des thèmes — et son statut, dit une fois ───────────
-          * Ce bloc est un SOMMAIRE : chaque entrée mène à une section de la
-          * page par ancre. Il ne filtre rien. Le titrait « Thèmes » et sa
-          * forme de liste lui donnent pourtant l'air d'un jeu de filtres, et
-          * un lecteur qui clique en attendant un filtrage voit seulement la
-          * page défiler.
-          *
-          * Deux corrections, aucune fonctionnalité ajoutée :
-          *
-          *   1. le titre dit ce que c'est — « Sur cette page » plutôt que
-          *      « Thèmes ». Un mot qui décrit, plutôt qu'un mot qui laisse
-          *      croire à une commande ;
-          *   2. chaque entrée prend l'affordance d'un lien — filet court qui
-          *      s'allonge au survol et au focus, comme partout ailleurs dans
-          *      la maison. Le `href` d'ancre reste : c'est le mécanisme
-          *      correct, et il fonctionne sans JavaScript.
-          *
-          * Le compteur par thème est ajouté : il dit d'un coup d'œil la
-          * densité de chaque section, ce qui est l'usage réel d'un sommaire. */}
         <nav aria-label="Sommaire des questions" className="hidden lg:sticky lg:top-28 lg:block lg:self-start">
           <p className="text-small font-semibold tracking-[0.02em] text-ardoise-500">Sur cette page</p>
           <ul className="mt-3.5 space-y-0.5">
@@ -154,19 +102,6 @@ export function FaqPage({ page, hoursLabel }: { page: PageContent; hoursLabel: s
             const group = visible.filter((entry) => entry.category === category);
             if (group.length === 0) return null;
             return (
-              /* ── Correction relevée par CNT-02 ─────────────────────────
-               * Les ancres du sommaire ne fonctionnaient pas, et le défaut
-               * était invisible en lecture : `id` était posé sur le `h2`,
-               * c'est-à-dire sur une ligne de 16 px, tandis que le
-               * `scroll-mt-32` — qui réserve la hauteur de l'en-tête collant —
-               * était posé sur la `<section>`, qui n'a pas d'identifiant. Le
-               * navigateur amenait donc le titre à 476 px du haut, sous la
-               * ligne de flottaison, et rien n'indiquait qu'on avait changé
-               * de thème. Mesuré sur six ancres : toutes hors écran.
-               *
-               * L'identifiant et la marge de défilement vont désormais sur le
-               * MÊME élément : la section. `aria-labelledby` continue de
-               * désigner le titre, qui reste l'étiquette accessible. */
               <section
                 key={category}
                 id={`faq-${anchorId(category)}`}
@@ -183,9 +118,7 @@ export function FaqPage({ page, hoursLabel }: { page: PageContent; hoursLabel: s
                   {group.map((entry: FaqEntry) => (
                     <li key={entry.id} className="border-t border-lin-200 last:border-b">
                       <details className="group">
-                        <AccordionTrigger
-                          className="min-h-14 py-4 text-body font-medium leading-snug text-ardoise-900 hover:text-bordeaux-700"
-                        >
+                        <AccordionTrigger className="min-h-14 py-4 text-body font-medium leading-snug text-ardoise-900 hover:text-bordeaux-700">
                           {entry.question}
                         </AccordionTrigger>
                         <p className="measure pb-5 text-small leading-relaxed text-ardoise-600">{entry.answer}</p>
@@ -199,7 +132,6 @@ export function FaqPage({ page, hoursLabel }: { page: PageContent; hoursLabel: s
         </div>
       </div>
 
-      {/* Appel direct — bande pleine largeur, pas une carte dans une carte */}
       <div className="mt-14 flex flex-wrap items-center justify-between gap-5 zone-block px-6 py-7">
         <div>
           <p className="text-h3 leading-tight text-ardoise-900">Vous ne trouvez pas votre réponse ?</p>
