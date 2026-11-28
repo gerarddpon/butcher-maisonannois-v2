@@ -1,0 +1,55 @@
+{
+  "name": "maison-annois-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3100 -H 0.0.0.0",
+    "build": "next build",
+    "mesure:a11y": "node scripts/audit-a11y.cjs",
+    "mesure:a11y:portal": "node scripts/audit-portal-a11y.cjs",
+    "mesure:e2e": "node scripts/portal-e2e.cjs",
+    "test:reviews-slots": "node scripts/review-slot-invariants.cjs",
+    "test:f13-change-fulfilment": "node scripts/f13-fulfilment-save-e2e.cjs",
+    "mesure:layout": "node scripts/audit-layout.cjs",
+    "mesure:regression": "node scripts/regression-passe16.cjs",
+    "mesure:session": "node scripts/audit-session-vitrine.cjs",
+    "mesure:ui": "node scripts/audit-ui.cjs",
+    "mesures": "node scripts/audit-a11y.cjs && node scripts/audit-layout.cjs && node scripts/audit-session-vitrine.cjs && node scripts/audit-ui.cjs && node scripts/audit-portal-a11y.cjs && node scripts/portal-e2e.cjs && node scripts/regression-passe16.cjs && node scripts/audit-zonage.cjs && node scripts/audit-feedback.cjs && node scripts/audit-focus.cjs",
+    "start": "next start -p 3100 -H 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "mesure:zonage": "node scripts/audit-zonage.cjs",
+    "mesure:feedback": "node scripts/audit-feedback.cjs",
+    "mesure:focus": "node scripts/audit-focus.cjs",
+    "mesure:familles": "node scripts/audit-familles.cjs"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^6.0.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.62.0",
+    "next": "^15.5.28",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.91.0",
+    "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.0.16"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^26.6.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.0",
+    "playwright-core": "^1.65.0",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.3",
+    "typescript": "5.9"
+  },
+  "engines": {
+    "node": ">=20.11 <27"
+  },
+  "packageManager": "npm@10.8.2"
+}
