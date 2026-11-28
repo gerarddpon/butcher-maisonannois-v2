@@ -1,0 +1,1611 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAISON ANNOIS — SYSTÈME DE DESIGN
+   Concept : « Atelier artisanal contemporain ». Ardoise, lin, laiton, bordeaux.
+   Règle : tout texte sur fond clair doit atteindre 4,5:1 (WCAG 2.2 AA).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Couleurs ─────────────────────────────────────────────────────────── */
+  --color-ardoise-900: #121316;
+  --color-ardoise-800: #1c1e23;
+  --color-ardoise-700: #2a2d34;
+  --color-ardoise-600: #33373d; /* corps de texte secondaire — 11,38:1 sur lin-50, 6,41:1 sur zone-150 */
+  --color-ardoise-500: #3d4148; /* texte secondaire — 9,75:1 sur lin-50, 5,50:1 sur zone-150 */
+  --color-ardoise-400: #474c54; /* petites mentions — 8,22:1 sur lin-50, 4,63:1 sur zone-150 */
+  --color-ardoise-300: #8a9099; /* filets et chevrons, jamais du texte */
+
+  --color-lin-50: #fbf9f5;
+  --color-lin-100: #f5f1e9;
+  --color-lin-200: #e7e0d3;
+  /* `lin-300` et `lin-400` servaient de bordure aux champs, aux sélecteurs et
+   * aux boutons secondaires : 1,62:1 et 2,26:1 sur blanc. Le critère 1.4.11
+   * (WCAG 2.2 AA) demande 3:1 pour la limite d'un contrôle. `lin-300` reste un
+   * filet décoratif (séparateurs, tableaux) ; `lin-400` devient `#9a8e77`,
+   * soit 3,23:1 — la teinte reste dans la famille lin, seule la valeur change. */
+  --color-lin-300: #d5cab6;
+  /* Filet de TABLEAU (recette §4.4) : entre le filet décoratif (lin-300,
+   * 1,62:1) et le filet de contrôle (lin-400, 3,23:1). Les lignes de la
+   * fiche technique étaient invisibles sur un écran de qualité moyenne ;
+   * ce cran les rend perceptibles sans dessiner de grille. 2,1:1 environ. */
+  --color-lin-350: #bfb39b;
+  --color-lin-400: #9a8e77;
+  /* RÈGLE (mesurée, revue pré-comité) — deux familles de filets, jamais
+   * interchangeables :
+   *   · CONTRÔLE  ......................... `lin-400` → 3,23:1 sur blanc,
+   *       conforme au 1.4.11 (3:1). Un champ, un sélecteur, un stepper, une
+   *       puce de filtre : c'est leur filet qui dit « je suis manipulable ».
+   *       « Adoucir » ces bordures en `lin-300` (1,62:1) les rend invisibles
+   *       pour qui a une basse vision : c'est une régression, pas un raffinement.
+   *   · CONTENANT ........................ `lin-200` / `lin-300` → décoratifs.
+   *       Séparateurs, cartes, en-têtes de tableau. Aucune exigence de ratio.
+   * Le relâchement visuel demandé par la revue se fait donc sur le RAYON
+   * (12–14 px) et le POIDS du filet, pas sur le ratio de contraste. */
+
+  --color-bordeaux-900: #6d1619;
+  --color-bordeaux-800: #83191d;
+  --color-bordeaux-700: #9b2226;
+  --color-bordeaux-600: #b32b2f;
+  --color-bordeaux-100: #f6e6e5;
+
+  --color-terracotta-600: #c93b2b;
+  --color-terracotta-500: #dd5340;
+  --color-terracotta-100: #fbe9e5;
+
+  /* laiton-700 tenait 6,7:1 sur lin-50 mais tombait à 3,8:1 sur le laiton de
+   * la zone stratégique (#cfbc91) : les intitulés « CE QUE VOUS PAYEZ » du
+   * récapitulatif de commande étaient sous le seuil AA, sur un fond qui est
+   * pourtant leur seul contexte d'emploi en majuscules. Assombri d'un cran :
+   * 4,93:1 sur zone-150 sans perdre la teinte. Sur lin-50, du même coup,
+   * 8,3:1. */
+  --color-laiton-700: #5a4420; /* laiton de texte — 8,3:1 sur lin-50, 7,6:1 sur lin-100, 6,5:1 sur lin-200, 4,9:1 sur zone-150 */
+  --color-laiton-600: #8a6633; /* laiton lisible en texte — 5,0:1 sur lin-50 */
+  --color-laiton-500: #b08d57; /* laiton « métal » : fonds, filets, puces */
+  --color-laiton-400: #c19a63; /* survol des boutons laiton */
+  --color-laiton-300: #d4b483; /* laiton clair sur fond ardoise */
+  --color-laiton-200: #e3cba4; /* filets discrets sur fond sombre */
+  --color-laiton-100: #f4ecdd;
+  /* Zones tonales (point 3 de la recette) : la hiérarchie des fonds était
+   * illisible — `bg-lin-100/70` sur `lin-50` ne faisait que 1,03:1 une fois
+   * l'opacité appliquée. Deux nouveaux fonds, francs mais doux, et un fond
+   * « accent » pour les blocs mis en avant. */
+  --color-zone-100: #ece4d2;
+
+  --color-sauge-700: #2f5a41;
+  --color-sauge-600: #3c6e4f;
+  --color-sauge-100: #e6efe8;
+
+  --color-ocre-700: #7a4d0d;
+  --color-ocre-600: #946012;
+  --color-ocre-100: #fbf0da;
+
+  --color-danger-700: #8c1f1f;
+  --color-danger-600: #a4271f;
+  --color-danger-100: #fae7e5;
+
+  --color-info-700: #2e4a63;
+  --color-info-600: #3a5c7a;
+  --color-info-100: #e6eef5;
+
+  --color-blanc: #ffffff;
+
+  /* ── Typographie ──────────────────────────────────────────────────────── */
+  --font-serif: "Fraunces", Georgia, "Times New Roman", system-ui, serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* P13-F04 — piles sémantiques. Elles sont définies une fois, puis appliquées
+     uniquement au portail; le storefront conserve Fraunces + Inter. */
+  --font-portal-heading: "Plus Jakarta Sans Variable", "Inter", system-ui, sans-serif;
+  --font-portal-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-portal-conversation: "DejaVu Sans", "Inter", system-ui, sans-serif;
+
+  /* Échelle mobile → desktop (clamp). Resserrée en haut de gamme : un titre
+     de 76 px dans un hero reste lisible mais cesse de « crier journal ». */
+  --text-display: clamp(2.375rem, 1.5rem + 3.4vw, 4rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.022em;
+  --text-h1: clamp(1.875rem, 1.35rem + 2.2vw, 2.875rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.018em;
+  --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
+  --text-h2--line-height: 1.16;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: clamp(1.25rem, 1.12rem + 0.5vw, 1.5rem);
+  --text-h3--line-height: 1.24;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h4: 1.0625rem;
+  --text-h4--line-height: 1.35;
+  /* `var()` dans un jeton @theme : Tailwind inverserait les valeurs
+   * (le jeton resterait la chaîne « var(--text-body) »). On garde donc la
+   * valeur en dur, lisible à 100 %, et on laisse `text-lead` tel quel. */
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  /* ── LE PLANCHER, ET CE QU'IL COÛTE ──────────────────────────────────────
+   * Le plancher de la maison est 12 px (`--text-floor`, ci-dessous). Il est
+   * écrit ici parce qu'il a longtemps été écrit ailleurs, en commentaire
+   * seulement — et un plancher en commentaire ne tient rien.
+   *
+   * Constat de l'audit de design : 45 tailles de police vivaient hors échelle
+   * dans les composants, dont six à 11 px et une à 10 px, réparties sur NEUF
+   * écrans sur neuf. Les badges de la fiche produit, la signature de
+   * l'en-tête, la note de pesée et le « pers. » des cartes étaient tous sous
+   * le plancher déclaré. Le défaut n'était pas dans un écran : il était dans
+   * l'absence de contrat.
+   *
+   * `--text-floor` est donc un jeton à part entière, et `scripts/audit-floor.cjs`
+   * échoue si un texte rendu descend en dessous sur les routes principales.
+   * Une règle mesurée est la seule qui survive à la prochaine passe. */
+  --text-floor: 0.75rem;
+  /* Légende : 12,5 px, un demi-pixel au-dessus du plancher, pour les
+   * métadonnées qu'on lit malgré tout (origine, poids, mentions légales).
+   * L'écart avec `--text-floor` est volontairement mince : c'est un cran de
+   * hiérarchie, pas une excuse pour descendre plus bas. */
+  --text-caption: 0.78125rem;
+  --text-caption--line-height: 1.45;
+  /* ── JETONS DU PANNEAU DE FACETTES (passe 16, Task 1) ────────────────────
+   * Historique : la passe 14 avait glissé un cran `--facet-font-size: 0.8rem`
+   * (12,8 px) directement dans l'échelle typographique, à côté de
+   * `--text-caption`. Deux défauts :
+   *   · 12,8 px est trop petit pour un libellé qu'on lit en filtrant ;
+   *   · un jeton posé dans l'échelle GENERALE invite à le réutiliser ailleurs
+   *     et fait peser un risque de régression globale.
+   * On répare les deux : le trio de jetons ci-dessous est **préfixé
+   * `--facet-`**, donc visiblement local au panneau, et il ne redéfinit plus
+   * `--text-small`.
+   *
+   *   --facet-font-size      0.875rem (14 px) — retour à la taille d'origine.
+   *                          La réduction de 14 → 12,8 px n'apportait aucune
+   *                          place : la rangée est déjà contrainte par la
+   *                          gouttière et les compteurs, pas par le texte.
+   *   --facet-line-height    1.4 — unitaire, donc il suit la taille de police
+   *                          (zoom navigateur, réglage « grand texte »).
+   *   --facet-row-min-height 2.25rem (36 px) au pointeur fin, 2.75rem
+   *                          (44 px) au doigt : la cible tactile vient de la
+   *                          RANGÉE entière (case + libellé + compteur, tout
+   *                          est dans le bouton), jamais d'un interligne gonflé.
+   *   --facet-row-gap        0.125rem (2 px) entre deux rangées.
+   *   --facet-group-gap      1.25rem (20 px) entre deux groupes de critères.
+   *
+   * Ces valeurs ne sont employées QUE par `facet-panel.tsx`. Toute autre
+   * rangée de filtres (barre horizontale, tiroir mobile) lit les mêmes jetons,
+   * puisque c'est le même composant qui les rend. */
+  --facet-font-size: 0.875rem;
+  --facet-line-height: 1.4;
+  --facet-row-min-height: 2.25rem;
+  --facet-row-gap: 0.125rem;
+  --facet-group-gap: 1.25rem;
+  --text-overline: 0.75rem;
+  --text-overline--line-height: 1.2;
+
+  /* ── SEUILS DES FILTRES DE RAYON (point 3.1 de la recette) ──────────────
+   * UN SEUL ENDROIT À CHANGER. Ces deux valeurs décident des trois
+   * dispositions de la page rayon ; aucun composant ne réécrit un `lg:` ou
+   * un `xl:` en dur. Ce sont des seuils de VIEWPORT (largeur de fenêtre),
+   * jamais une détection de matériel : un laptop 13" en fenêtre réduite doit
+   * voir la barre horizontale, pas le rail.
+   *
+   *   facet-bar  (768 px)  → téléphone large, tablette, laptop moyen :
+   *                          barre horizontale de critères, collée sous
+   *                          l'en-tête au défilement.
+   *   facet-rail (1180 px) → classe des laptops de plus de 13 pouces :
+   *                          rail vertical à gauche ; la barre disparaît,
+   *                          les deux ne se doublonnent jamais.
+   *   en dessous de facet-bar → bouton « Filtres » + tiroir.
+   *
+   * Tailwind 4 génère les variantes `facet-bar:` et `facet-rail:` à partir
+   * de ces deux jetons : `hidden facet-bar:block facet-rail:hidden`, etc.
+   *
+   * ⚠ Ces deux valeurs sont DOUBLÉES dans `env.layout` (`env.ts`), parce que
+   * le CSS ne sait pas lire une variable d'exécution pour générer une
+   * variante. Elles doivent rester égales ; `NEXT_PUBLIC_FACET_RAIL_FROM` et
+   * `NEXT_PUBLIC_FACET_BAR_FROM` sont la source, et le README dit quoi
+   * toucher aux deux endroits quand on déplace le palier. */
+  --breakpoint-facet-bar: 768px;
+  --breakpoint-facet-rail: 1180px;
+
+  /* ── SEUIL DE LA GRILLE PRODUITS (passe 14, §1.4) ───────────────────────
+   * Largeur du CONTENEUR (pas de la fenêtre) à partir de laquelle la grille
+   * passe de 2 à 3 colonnes. Mesuré avant : à 1 024 px de fenêtre, le
+   * conteneur de la grille fait 927 px et n'affichait pourtant que 2 cartes
+   * de 454 px — parce que le palier était indexé sur la fenêtre (1 180 px),
+   * pas sur la place réellement disponible. Un conteneur de 800 px tient
+   * trois cartes de ~247 px sans étranglement.
+   *
+   * C'est la source unique : `globals.css` l'emploie pour `container-name`
+   * et la variante `@min-[…]` de la grille. */
+  --container-product-grid: 800px;
+
+  /* ── Rayons : arrondis doux (4–20 px). Ni angles de journal, ni bulles
+     d'application : un compromis intemporel, lisible sur mobile. ───────────
+   *
+   * ── POURQUOI CES LIGNES ONT CHANGÉ DE NOM ──────────────────────────────
+   * L'échelle était déclarée sous les noms NATIFS de Tailwind (`--radius-md`,
+   * `--radius-lg`…) sans que ces noms produisent d'utilitaires. Conséquence
+   * mesurée : 66 `rounded-[var(--radius-md)]`, 41 `rounded-[var(--radius-lg)]`,
+   * 29 `rounded-[var(--radius-sm)]` — c'est-à-dire 148 valeurs arbitraires
+   * écrites à la main pour désigner une échelle qui existait déjà. Pendant ce
+   * temps, les 15 `rounded` nus rendaient le rayon par DÉFAUT de Tailwind
+   * (4 px), qui n'a rien à voir avec `--radius-sm` (6 px) : deux familles de
+   * rayons cohabitaient sans que personne l'ait décidé.
+   *
+   * En déclarant l'échelle en `@theme`, Tailwind GÉNÈRE les utilitaires :
+   * `rounded-xs|sm|md|lg|xl|pill` désignent désormais exactement ces jetons,
+   * et les 148 crochets peuvent disparaître. Une échelle qu'on ne peut pas
+   * employer directement n'est pas une échelle, c'est un dictionnaire.
+   *
+   * Les deux rayons de CONTRÔLE restent hors de l'échelle : ils expriment un
+   * rôle (« ceci est un choix »), pas un cran de taille, et doivent rester
+   * visibles comme tels. */
+  /* `--radius-xs` prend la valeur 4 px : c'est ce que `rounded-sm` rendait
+   * déjà par défaut avant que l'échelle ne devienne utilisable. Conserver
+   * 4 px évite de déplacer 29 arrondis sur 16 fichiers sans raison — un
+   * renommage ne doit pas être une refonte déguisée. `--radius-sm` (6 px)
+   * reste libre pour un usage explicite. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  /* ── Rayon des CONTRÔLES DE CHOIX (revue pré-comité) ────────────────────
+   * Une puce, un segment, une option de découpe sont des choix, pas des
+   * actions. La pilule les faisait lire comme des boutons ; on les ramène à
+   * 12–13 px, soit à peu près le tiers de leur hauteur — assez pour adoucir,
+   * trop peu pour « bouton ». La pilule reste réservée aux ACTIONS
+   * (bouton principal, pastilles de statut). */
+  --radius-control: 12px;
+  --radius-control-sm: 10px;
+
+  /* ── Ombres : portées courtes + diffusion large très douce ────────────── */
+  --shadow-card: 0 1px 2px rgba(18, 19, 22, 0.04), 0 2px 6px rgba(18, 19, 22, 0.03);
+  --shadow-lifted: 0 2px 6px rgba(18, 19, 22, 0.05), 0 10px 24px -18px rgba(18, 19, 22, 0.28);
+  --shadow-float: 0 6px 14px rgba(18, 19, 22, 0.06), 0 22px 44px -26px rgba(18, 19, 22, 0.32);
+  --shadow-focus: 0 0 0 3px rgba(176, 141, 87, 0.42);
+
+  /* ── Ombres des éléments INTERACTIFS (Partie 4.4) ─────────────────────────
+   * Les trois ombres ci-dessus sont celles des surfaces : elles séparent un
+   * bloc du fond, elles ne disent pas « on peut cliquer ». Sur un écran dense
+   * comme l'espace client, cette distinction manquait : une carte cliquable et
+   * une carte informative portaient exactement la même ombre.
+   *
+   * Ces deux-ci sont **teintées de bordeaux**, pas de noir gris : sur un fond
+   * crème, une ombre neutre vire au gris sale et lit comme une salissure. Une
+   * ombre colorée lit comme une élévation. Le décalage vertical est plus franc
+   * (2 px au repos, 4 px au survol) et le flou reste large pour que le bord
+   * soit doux — c'est la projection, pas le contour, qui donne le relief.
+   *
+   * Elles restent DISCIPLINÉES : aucune n'est posée sur un conteneur de
+   * section, aucune ne s'applique au survol d'une ligne de tableau. Trois
+   * familles d'éléments les portent, et trois seulement : le bouton primaire,
+   * la carte cliquable, le lien-carte du portail. */
+  --shadow-minded: 0 1px 1px rgba(106, 22, 34, 0.06), 0 3px 8px -2px rgba(106, 22, 34, 0.16),
+    0 10px 22px -14px rgba(106, 22, 34, 0.28);
+  --shadow-minded-hover: 0 1px 1px rgba(106, 22, 34, 0.07), 0 6px 14px -3px rgba(106, 22, 34, 0.22),
+    0 16px 32px -18px rgba(106, 22, 34, 0.34);
+
+  /* Rythme : grille de 8 pt obtenue par les pas pairs (gap-2 = 8 px, p-4 = 16 px).
+     On ne surcharge PAS --spacing : cela dérèglerait toute l'échelle Tailwind. */
+
+  --ease-artisan: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ── Variables sémantiques ─────────────────────────────────────────────── */
+:root {
+  /* ── LA PAGE ET L'EN-TÊTE SONT UN SEUL TENANT ────────────────────────────
+   * Retour utilisateur, 31/10/2026, après trois lots manqués :
+   *
+   *   « prior to the assignment where I asked you to elevate the project's
+   *     design, the color of the body was the same as that of the main menu
+   *     header. »
+   *
+   * C'est exact, et c'est vérifiable : l'état publié portait
+   * `--surface: var(--color-lin-50)`, soit #fbf9f5 — la couleur même de
+   * l'en-tête (`bg-lin-50/95`). Page et menu étaient un seul tenant.
+   *
+   * Le commit `2f9e147` (« fondations : la direction resserrée ») a remplacé
+   * cette valeur par #ffffff. C'est LÀ qu'est né le blanc, pas dans les lots
+   * suivants — et j'ai passé trois lots à chercher ailleurs le défaut que
+   * j'avais moi-même écrit ici, en le documentant à côté : « les cartes
+   * blanches sur fond blanc n'ont plus de contraste de remplissage ».
+   *
+   * La valeur est donc restaurée.
+   *
+   * ── La règle qui va avec, et qui manquait ──────────────────────────────
+   * `--surface-raised` reste #ffffff : la carte doit rester PLUS CLAIRE que
+   * la page, sinon elle n'existe pas. C'est ce cran, un seul, qui sépare un
+   * bloc du fond — pas un gris importé, pas une ombre, pas une bordure plus
+   * épaisse.
+   *
+   *   page   #fbf9f5  ← un tenant avec l'en-tête
+   *   carte  #ffffff  ← un cran au-dessus   (1,05:1)
+   *   encart #f5f1e9  ← un cran en dessous (lin-100 : en-tête de tableau)
+   *
+   * Écart volontairement faible : sur un fond clair, 1,05:1 suffit à établir
+   * un plan. Ce qui ne suffit pas — et c'est le piège où je suis tombé — c'est
+   * de laisser les deux au même niveau. */
+  --surface: var(--color-lin-50);
+  --surface-raised: #ffffff;
+  --surface-sunken: var(--color-lin-100);
+  /* Surface de SURVOL d'un élément déjà blanc. La rampe `lin` ne monte pas
+   * au-delà du blanc : `--surface-raised` est le point le plus clair de la
+   * rampe, donc « un cran plus clair que blanc » n'existe pas. Ce jeton est ce
+   * cran, ajouté à la rampe (#fdfcf9, teinte chaude de la maison). Il ne sert
+   * qu'aux surfaces blanches qui s'éclaircissent au survol (carte produit de
+   * la page Boutique) et s'oppose à `--surface-sunken`. */
+  --surface-hover: #fdfcf9;
+  --text-primary: var(--color-ardoise-900);
+  --text-secondary: var(--color-ardoise-500);
+  --border-subtle: var(--color-lin-200);
+  --border-strong: var(--color-lin-400);
+  --accent-primary: var(--color-bordeaux-700);
+  --accent-hover: var(--color-bordeaux-800);
+  --accent-brass: var(--color-laiton-500);
+  --focus-ring: var(--color-bordeaux-700);
+  /* ══ LA PILE DE L'EN-TÊTE — un seul jeton, plusieurs consommateurs ═══════
+   * `--header-height` est la hauteur minimale du menu principal et le repli
+   * avant mesure. Le menu peut grandir si ses contrôles passent à la ligne,
+   * mais ne se compacte pas au défilement : cet effet faisait sauter les
+   * ancres et bandeaux collants à chaque aller-retour dans la page.
+   *
+   * `--site-top-h` est LA valeur à lire par tout ce qui doit se placer sous
+   * l'en-tête : `scroll-padding-top`, ancres, en-tête collant de la fiche
+   * produit, coque de l'espace client, bouton « Retour en haut ». Elle vaut
+   * la hauteur du menu, plus les 36 px de la barre de réassurance quand
+   * celle-ci est affichée. `site-header.tsx` la publie sur `<html>` après
+   * mesure ; la valeur ci-dessous est le repli pour le premier rendu, avant
+   * hydratation, et elle doit rester égale à 76 + 36. */
+  --header-height: 76px;
+  --site-top-h: calc(var(--header-height) + 36px);
+  /* Rythme vertical des sections : 1 valeur, donc 1 seul rythme sur tout le site. */
+  --section-y: clamp(3rem, 1.6rem + 4vw, 5.5rem);
+  /* Gouttière : 20 px sur téléphone, 96 px en grand écran. L'ancienne valeur
+   * plafonnait à 40 px, d'où l'impression de contenu « collé aux bords » sur
+   * les pages larges. */
+  --gutter: clamp(1.25rem, 0.35rem + 4.2vw, 6rem);
+  /* Hauteur réservée sous le contenu pour les barres fixes de téléphone. */
+  /* Hauteur réservée sous le contenu : barre d'ajout de la fiche produit et
+   * barre d'action mobile (appeler / panier) — 96 px + zone de sécurité iOS. */
+  --bar-clearance: 6.5rem;
+  /* Libellé du bouton de menu du compte. Il suit le corps de texte (donc le
+   * réglage de lecture : 14 → 17,5 → 21 px) mais s'arrête à 15 px, seuil
+   * au-delà duquel « Menu du compte » ne tient plus dans la moitié de la
+   * rangée sur un écran de 390 px. Un libellé de bouton n'a pas besoin de
+   * grossir autant qu'un paragraphe : l'icône et le contexte disent le reste. */
+  --brass-gradient: linear-gradient(135deg, #d4b483 0%, #b08d57 48%, #8a6c3f 100%);
+}
+
+/* ── LA RANGÉE D'EN-TÊTE CÈDE AVANT DE SE REPLIER ──────────────────────────
+ * La rangée est en `flex-wrap` : quand le contenu dépasse, il descend au lieu
+ * de se comprimer. D'où un comportement non monotone, mesuré le 31 octobre :
+ *
+ *     320 ✗   360 ✓   375 ✓   390 ✗   414 ✗   430 ✓   500 ✓   640 ✗   768 ✗
+ *
+ * (✗ = la rangée d'actions passe sur une deuxième ligne ; l'en-tête passe de
+ * 77 à 95-98 px, au-delà du budget de 88 px que la CI défend.)
+ *
+ * Le manque était de 4 px à 390, 121 px à 640, 49 px à 768 : ce n'est pas
+ * l'écran qui décide, c'est la largeur des trois blocs, qui grandit avec la
+ * gouttière (`min-[400px]`), la signature du logo (`sm`) et le libellé du
+ * sélecteur de réception (`min-[640px]`).
+ *
+ * `min-width: auto` est la valeur par défaut d'un élément flex : elle l'empêche
+ * de descendre sous la largeur de son contenu, donc `shrink` ne peut pas agir.
+ * On l'abaisse à 0 pour le groupe d'actions SEULEMENT — le bouton de menu
+ * (44 px) et le logo (`shrink-0`) gardent leur taille : un nom tronqué n'est
+ * plus un nom, et une cible rétrécie n'est plus une cible. Ce qui cède est le
+ * libellé du sélecteur de réception, qui est déjà en `truncate` et porte son
+ * état dans `aria-label`.
+ *
+ * Aucun effet visible quand tout tient : la règle ne s'applique que lorsque
+ * la place manque. */
+@media (max-width: 1023px) {
+  .header-row > :last-child {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  /* Les CONTENEURS du groupe (rail d'utilitaires, menu « Aa ») doivent
+   * pouvoir descendre sous la somme de leurs enfants, sinon le groupe mesure
+   * encore son contenu et rien ne cède.
+   *
+   * ⚠ Ciblage `> div` VOLONTAIRE, et non `> *`. La première version visait
+   * tous les enfants, donc aussi le bouton du sélecteur de réception : son
+   * `min-w-11` (44 px) était écrasé et la cible tombait à 31 px. Mesuré, puis
+   * corrigé — une cible sous 44 px est exactement ce que ce site s'interdit. */
+  .header-row > :last-child > div {
+    min-width: 0;
+  }
+  /* Le libellé du sélecteur de réception porte son état dans `aria-label` et
+   * est déjà en `truncate` : c'est lui qui cède, et lui seul. Mesuré à 390 px,
+   * il manquait 4 px — le libellé « Retrait » puis « Livraison » suffit. */
+  .header-row > :last-child button > span.truncate {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── Jetons réservés au portail (C-1 : aucune fuite vers la vitrine) ───── */
+.portal {
+  /* P13-F04 — les rôles titre, corps et conversation ne se confondent pas.
+     Le token serif global reste Fraunces, intact pour la vitrine ; ce sont les
+     rôles du portail qui changent de famille, pas le token. */
+  --portal-heading-font: var(--font-portal-heading);
+  --portal-body-font: var(--font-portal-body);
+  --portal-conversation-font: var(--font-portal-conversation);
+  font-family: var(--portal-body-font);
+
+  /* Le fond de l'espace client seul : plus dense que la vitrine, pour que
+     les cartes blanches s'y détachent. Mesuré sur la référence. */
+  --portal-cream: #efebdf;
+  /* Libellé du bouton de menu du compte. Il suit le corps de texte (donc le
+     réglage de lecture : 14 → 17,5 → 21 px) mais s'arrête à 15 px, seuil
+     au-delà duquel « Menu du compte » ne tient plus dans la moitié de la
+     rangée sur un écran de 390 px. */
+  --portal-menu-label: min(var(--text-small), 0.9375rem);
+  /* zone-150 = le laiton de la RÉFÉRENCE de l'espace client (#cfbc91,
+     mesuré à la pipette sur la planche). Il ne sert qu'au portail — rail,
+     encarts `portal-zone-key` — jamais aux bandes éditoriales de la vitrine,
+     qui restent sur `zone-100`. */
+  --color-zone-150: #cfbc91;
+  --color-zone-200: #e6ddc9;
+  --color-zone-accent: #ecd0cb;
+  --color-zone-line: #b6a276;
+}
+
+/* L'authentification appartient au parcours du portail, mais reste hors de
+   `.portal` pour ne pas hériter de ses jetons de couleur. Elle reçoit les
+   mêmes rôles typographiques, et le corps reste Inter. */
+[data-portal="auth"] {
+  --portal-heading-font: var(--font-portal-heading);
+  --portal-body-font: var(--font-portal-body);
+  --portal-conversation-font: var(--font-portal-conversation);
+  font-family: var(--portal-body-font);
+}
+
+/* Parcours invité — mêmes rôles typographiques que le portail, sans ses
+   jetons de couleur : le suivi est servi sur le fond de la vitrine, à la
+   demande de la référence 17, mais ses titres suivent F04. */
+.portal-scope {
+  --portal-heading-font: var(--font-portal-heading);
+  --portal-body-font: var(--font-portal-body);
+  --portal-conversation-font: var(--font-portal-conversation);
+  font-family: var(--portal-body-font);
+}
+
+/* Les titres fonctionnels (h3–h6) sont normalement en Inter à l'échelle
+   globale. Dans le portail et ses écrans d'authentification, tous les titres
+   suivent F04. SOFT/WONK appartient à Fraunces et ne s'applique pas ici. */
+.portal h1,
+.portal h2,
+.portal h3,
+.portal h4,
+.portal h5,
+.portal h6,
+.portal legend,
+/* Le parcours invité (`/track`, `/track/[no]`) suit les mêmes rôles sans
+   hériter des jetons de couleur du portail : il porte `.portal-scope`, et
+   c'est le seul écart voulu avec `.portal`. Sa référence 17 le montre en
+   sans-serif — un titre Fraunces y serait une infidélité, pas une variante. */
+.portal-scope h1,
+.portal-scope h2,
+.portal-scope h3,
+.portal-scope h4,
+.portal-scope h5,
+.portal-scope h6,
+.portal-scope legend,
+[data-portal="auth"] h1,
+[data-portal="auth"] h2,
+[data-portal="auth"] h3,
+[data-portal="auth"] h4,
+[data-portal="auth"] h5,
+[data-portal="auth"] h6 {
+  font-family: var(--portal-heading-font);
+  font-variation-settings: normal;
+}
+
+/* P13-F04 — corps des messages de compte/atelier. La famille est un jeton
+   remplaçable séparé; elle ne fuit pas dans les textes de la vitrine. */
+.portal .portal-conversation {
+  font-family: var(--portal-conversation-font, var(--font-portal-conversation));
+}
+
+/* ── CONFORT DE LECTURE : TROIS CRANS RÉELS ─────────────────────────────────
+ * Demandé par les clients historiques de la Maison, et prévu au cahier des
+ * charges. Jusqu'ici le réglage ne proposait qu'un cran (+12,5 %), soit un
+ * demi-pixel sur une légende : mesuré au navigateur, personne ne pouvait voir
+ * la différence. On met désormais **les jetons de texte** à l'échelle, et eux
+ * seuls — les paliers de mise en page (colonnes, filtres, grilles) restent en
+ * place, sinon la page se réorganise et le client perd ses repères.
+ *
+ *   125 % : corps 20 px, légendes 16 px, cibles +4 px.
+ *   150 % : corps 24 px, légendes 19 px, cibles +8 px.
+ *
+ * Le corps de texte reste à 1,6 de ligne : à 24 px, un interlignage de 1,7
+ * fait des paragraphes d'aveugle. */
+html.text-125 {
+  --text-body: 1.25rem;
+  --text-body--line-height: 1.55;
+  --text-small: 1.09375rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 1rem;
+  --text-caption--line-height: 1.4;
+  --text-overline: 0.875rem;
+  --text-h4: 1.3125rem;
+  --text-lead: 1.375rem;
+}
+html.text-150 {
+  --text-body: 1.5rem;
+  --text-body--line-height: 1.5;
+  --text-small: 1.3125rem;
+  --text-small--line-height: 1.45;
+  --text-caption: 1.1875rem;
+  --text-caption--line-height: 1.38;
+  --text-overline: 1rem;
+  --text-h4: 1.5625rem;
+  --text-lead: 1.6875rem;
+}
+/* Les tailles écrites en dur (`text-[0.75rem]`) ne sont pas des jetons : elles
+ * doivent suivre, sinon la moitié des libellés de la fiche produit resterait
+ * en 12 px sous un réglage à 150 %. On les met à l'échelle par une variable
+ * d'échelle que les deux crans redéfinissent. */
+html.text-125 { --type-scale: 1.25; }
+html.text-150 { --type-scale: 1.5; }
+
+/* ── Grilles de cartes : le seuil suit le texte, pas seulement la fenêtre ──
+ * Les listes de produits passent de une à deux colonnes à 360 px de fenêtre.
+ * Ce seuil avait été choisi pour du texte à 100 % ; sous un cran de confort,
+ * deux colonnes de 160 px ne tiennent plus : à 150 %, la pastille d'une carte
+ * dispose de 85 px pour un texte de 21 px et les mots se coupent au milieu
+ * (« Matur / 28… »). Le défaut était d'autant plus visible que les badges
+ * passent sur deux lignes pour éviter exactement cela.
+ *
+ * On décale donc le seuil d'un facteur égal au cran de lecture : à 150 %, deux
+ * colonnes ne s'ouvrent qu'au-dessus de 540 px. Rien ne change à 100 % — le
+ * cas de très loin le plus fréquent — et l'intention écrite dans
+ * `category-listing.tsx` (« sous ce seuil, et seulement quand le texte est
+ * agrandi, la liste passe à une colonne ») devient vraie : elle ne l'était pas,
+ * le seuil ne regardant que la fenêtre.
+ *
+ * Les grilles concernées portent la classe `card-grid` — explicite, pour
+ * qu'aucune autre grille de deux colonnes (formulaire, récapitulatif, paire de
+ * boutons) ne soit touchée par cette règle. Sa spécificité dépasse celle des
+ * utilitaires (`min-[360px]:grid-cols-2` est une classe simple), donc elle
+ * l'emporte sans `!important`.
+ *
+ * Le facteur est celui du cran : 1,25 → 450 px, 1,5 → 540 px.
+ *
+ * Ces règles bornent leur portée à 800 px de fenêtre, et c'est essentiel : au
+ * delà, ce sont les paliers de CONTENEUR des composants qui décident (trois
+ * colonnes à partir de 800 px de grille, quatre à 1 120 sur la recherche). Sans
+ * cette borne, la règle de base — plus spécifique qu'un utilitaire — forçait une
+ * seule colonne jusqu'à 1 280 px : la boutique perdait une colonne au passage en
+ * confort, sur un écran qui avait largement la place. */
+@media (max-width: 799.98px) {
+  html.text-125 .card-grid,
+  html.text-150 .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 450px) {
+    html.text-125 .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 540px) {
+    html.text-150 .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+/* Le panneau de facettes a ses propres jetons : ils doivent suivre le réglage
+ * de confort de lecture comme les autres, sinon les filtres resteraient les
+ * seuls libellés en 14 px sous un cran à 150 %. La cible tactile suit aussi
+ * (36 → 45 / 54 px) : un texte plus gros dans une rangée de 36 px serait
+ * rogné. */
+html.text-125 {
+  --facet-font-size: 1.09375rem;
+  --facet-row-min-height: 2.8125rem;
+}
+html.text-150 {
+  --facet-font-size: 1.3125rem;
+  --facet-row-min-height: 3.375rem;
+}
+
+/* Pointeur grossier (doigt, stylet) : la rangée de facette passe à 44 px.
+ * On change la VARIABLE de hauteur, jamais l'interligne : la hauteur perçue
+ * du texte reste 14 × 1,4, c'est la zone cliquable qui grandit. Déclaré après
+ * les crans de lecture pour que « grand texte » reste prioritaire. */
+@media (pointer: coarse) {
+  :root { --facet-row-min-height: 2.75rem; }
+}
+
+html.large-text body {
+  line-height: 1.7;
+}
+
+/* Contraste renforcé.
+ * Le réglage ne pilotait que deux variables (`--text-secondary`, `--border-*`)
+ * qu'aucun composant n'utilisait : mesuré au navigateur, l'activer ne changeait
+ * pas un seul pixel. Ce sont donc les jetons de couleur réellement employés qui
+ * sont redéfinis ici — les couleurs de texte secondaires passent au cran
+ * au-dessus dans la même rampe, et les filets gagnent un cran de contraste. */
+html.high-contrast {
+  /* La surface de survol suit le même sort que les filets : en contraste
+   * renforcé, un écart d'un demi-point de teinte ne se voit pas. On descend
+   * donc d'un cran franc sous le blanc, tout en restant PLUS CLAIR que la
+   * surface au repos (`--surface-hover` reste une surface « montante »). */
+  --surface-hover: #fffdf7;
+  --color-ardoise-400: #454a52;
+  --color-ardoise-500: #33373d;
+  --color-ardoise-600: #23262b;
+  --color-lin-200: #d5cab6;
+  --color-lin-300: #b9ab92;
+  --color-laiton-700: #5a4420;
+}
+html.high-contrast .packshot {
+  outline: 1px solid var(--color-lin-300);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.reduced-motion * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ── Grille produits : une zone de requête de CONTENEUR ──────────────────
+ * Passe 14 (§1.4). La grille de résultats de la page rayon vit à côté d'un
+ * rail de filtres : sa largeur ne suit pas celle de la fenêtre. Une media
+ * query `min-width` y répond faux (c'était le défaut : 2 cartes jusqu'à
+ * 1 179 px de fenêtre). On déclare donc le conteneur nommé `product-grid`
+ * et la grille interroge SA PROPRE largeur.
+ * `inline-size` seul : on n'a besoin que de la largeur, et déclarer
+ * `size` obligerait à donner une hauteur explicite (le contenu la donne).
+ * ──────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* L'enveloppe, et non la grille elle-même : un élément ne peut pas être sa
+   * propre zone de requête (la règle ne s'applique qu'aux descendants). La
+   * grille interroge donc la largeur de son conteneur, ce qui est exactement
+   * la place disponible — pas celle de la fenêtre.
+   *
+   * Passe 15 : les grilles qui n'ont PAS de rail de filtres (favoris,
+   * recherche, « Souvent acheté avec ») emploient le même conteneur. Elles
+   * n'avaient pas le défaut mesuré sur la page rayon, mais elles en gardaient
+   * la conséquence : un palier indexé sur la fenêtre, donc une carte étirée
+   * dans une colonne étroite. Une seule règle pour toutes. */
+  .product-grid-scope {
+    container-type: inline-size;
+    container-name: product-grid;
+  }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* Ancre : on réserve la hauteur RÉELLE de la pile collante (en-tête +
+     * bande de rayons, publiée par `site-header`), sinon un lien d'ancre
+     * déposait son titre sous la bande de filtres. */
+    scroll-padding-top: calc(var(--site-top-h, var(--header-height)) + 16px);
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    font-kerning: normal;
+    /* Inter documents these defaults for web use; keep contextual alternates
+       enabled explicitly (not discretionary ligatures or stylistic variants). */
+    font-feature-settings: "liga" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Keep native font rasterization on the light linen surfaces. Grayscale
+     smoothing is opt-in for light text over the application's dark, branded
+     surfaces, where subpixel fringes are more distracting. */
+  :where(
+    .on-dark,
+    .bg-ardoise-900,
+    .bg-ardoise-800,
+    .bg-ardoise-700,
+    .bg-bordeaux-900,
+    .bg-bordeaux-800,
+    .bg-bordeaux-700,
+    .bg-sauge-700,
+    .bg-sauge-600,
+    .bg-danger-700,
+    .bg-danger-600,
+    .bg-info-700,
+    .bg-info-600,
+    .bg-laiton-600,
+    [class~="bg-ardoise-900/95"],
+    [class~="bg-ardoise-900/55"]
+  ) {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── LE SEUIL DU SÉRIF — décision de direction, pas de goût ──────────────
+   * Le socle rendait TOUT titre en Fraunces : h1 à h4, sans exception. C'est
+   * exactement ce qui fait lire un site « atelier artisanal » plutôt que
+   * « maison contemporaine » : le sérif n'y est plus un accent, il est le
+   * matériau par défaut, et l'œil n'a plus de contraste de forme à quoi se
+   * raccrocher.
+   *
+   * Arbitrage retenu (mandat de design, direction « resserrer vers
+   * contemporain ») : le sérif devient un ACCENT, réservé à la voix
+   * éditoriale — `display` et `h1`. En dessous de `h2`, la matière est
+   * l'Inter. Trois raisons de couper là et pas ailleurs :
+   *
+   *   1. `h1` est la signature : c'est le titre de page, celui qu'on lit en
+   *      arrivant. Il garde la voix de la Maison.
+   *   2. `--text-h2` atteint 34 px : à cette taille, un titre de SECTION
+   *      reste une accroche éditoriale. En dessous (h3 24 px, h4 17 px), le
+   *      titre devient une étiquette fonctionnelle — « Adresse », « Paiement »,
+   *      « Résumé du panier ». Une étiquette ne se récite pas, elle s'identifie,
+   *      et l'Inter y est plus lisible à petite taille.
+   *   3. Le sérif sur les h4 forçait des correctifs : plusieurs écrans
+   *      écrasaient la règle avec `font-sans` à la main. Une règle qu'on
+   *      contourne à la moitié des endroits est une règle mal placée.
+   *
+   * Fraunces garde ses axes `SOFT 0, WONK 0` : c'est ce réglage qui écarte
+   * les formes les plus manuscrites de la police. Le sérif qu'on garde est
+   * donc le plus sobre des Fraunces, pas le plus typé. */
+  h1, h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  /* `h3` et `h4` : la matière fonctionnelle. Même resserrement de lettrage
+   * que les tailles de l'échelle (voir `--text-h3/h4`), sans le sérif. */
+  h3, h4 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.006em;
+    text-wrap: balance;
+  }
+
+  /* Tailwind Preflight resets heading weights. Give the portal's variable
+     Plus Jakarta Sans a deliberate hierarchy without changing storefront
+     Fraunces/Inter headings. Utilities remain later in the cascade so an
+     intentional per-heading weight or tracking class can still take control. */
+  :where(.portal, [data-portal="auth"]) :is(h1, h2) {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  :where(.portal, [data-portal="auth"]) :is(h3, h4, h5, h6) {
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+
+  /* Un titre ne se coupe jamais en un seul mot orphelin. */
+  p, li { text-wrap: pretty; }
+
+  /* ── Éléments HTML par défaut (Partie 4.3) ────────────────────────────────
+   * Constat, mesuré sur `/account/notifications`, `/account/documents`,
+   * `/account/addresses`, `/account/settings` :
+   *
+   *   · `th` arrivait en **gras 700** alors que toute la page est en 400–600 et
+   *     en sérif pour les titres — un en-tête de tableau qui crie plus fort que
+   *     le titre de la page ;
+   *   · `td` n'avait ni filet ni fond : les lignes d'un tableau de dix-sept
+   *     notifications flottaient sans appartenance visible ;
+   *   · `fieldset`/`legend` étaient **non stylés** (bordure par défaut du
+   *     navigateur à `2px groove` dès qu'on en ajoutait une, hauteur de ligne
+   *     qui saute) ;
+   *   · `<option>` gardait l'aspect du système (fond blanc, texte noir) dans un
+   *     `<select>` crème — une liste qui s'ouvre dans une autre langue visuelle ;
+   *   · `<details>/<summary>` n'avaient pas de marqueur unifié entre moteurs.
+   *
+   * Ces règles sont **globales mais étroites** : elles ne s'appliquent qu'aux
+   * éléments qui n'ont aucune classe posée par l'auteur, c'est-à-dire
+   * exactement ceux qui restaient par défaut. Un composant qui stylise déjà son
+   * tableau ou son champ garde la main (`:where()` ne pèse rien en spécificité,
+   * et les classes l'emportent toujours).
+   * ────────────────────────────────────────────────────────────────────────── */
+
+  th {
+    font-weight: 600;
+    text-align: start;
+  }
+
+  /* Un tableau de données se lit ligne à ligne : chaque ligne porte son filet,
+   * et le survol dit laquelle on regarde. Aucune ombre, aucun zebrage : sur un
+   * fond crème, un zebrage gris se lit comme une salissure. */
+  tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background-color: color-mix(in oklab, var(--color-lin-200) 45%, transparent);
+  }
+
+  /* Un groupe de champs n'a pas besoin d'un cadre : le titre du groupe et
+   * l'écart suffisent. Le cadre par défaut du navigateur (`2px groove`) est
+   * daté de 1997 et ne ressemble à rien d'autre sur le site. */
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+    color: var(--color-ardoise-900);
+  }
+
+  /* La liste déroulante ouverte appartient à la page, pas au système. */
+  option {
+    background-color: var(--surface-raised);
+    color: var(--color-ardoise-900);
+  }
+
+  /* `<summary>` : même marqueur quel que soit le moteur, et une cible de
+   * 44 px. Le chevron est ajouté par les composants qui en veulent un ; ici on
+   * se contente de neutraliser les trois rendus natifs. */
+  summary {
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker,
+  summary::marker {
+    content: "";
+  }
+
+  /* Chiffres tabulaires partout où l'on aligne des prix ou des poids.
+     Use the high-level property: a local `font-feature-settings: "tnum"`
+     replaces (rather than extends) inherited `liga`/`calt` settings. */
+  .tnum, [data-tnum] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cible de focus toujours visible, y compris sur fond sombre.
+   *
+   * ── Pas de `border-radius` ici ──
+   * Cette règle en posait un (`--radius-xs`, 4 px). L'intention était de faire
+   * suivre l'arrondi à l'anneau — mais c'était une solution à un problème qui
+   * n'existait pas : un `outline` épouse déjà le `border-radius` de l'élément,
+   * sans qu'on ait rien à déclarer. Mesuré sur la pastille « favoris » : anneau
+   * parfaitement circulaire, règle active ou non.
+   *
+   * En revanche, la déclaration n'était pas neutre : elle écrasait le rayon des
+   * éléments qui n'en portent aucun. Sept cibles changeaient de forme au moment
+   * précis où on les sélectionne au clavier — le logo et le téléphone passaient
+   * de 0 à 4 px, et les deux moitiés du groupe « Le comptoir » perdaient leur
+   * silhouette (`4px 0 0 4px` → `4px`), le mot se détachant de la barre qui le
+   * porte. Un défaut invisible à la souris, et invisible aux tests qui
+   * n'inspectent que l'anneau.
+   *
+   * Retirée : la forme de l'élément ne bouge plus au focus, et l'anneau suit
+   * l'arrondi réel. `outline-color` et l'épaisseur restent pilotés ici et
+   * pour les surfaces sombres, ci-dessous. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Sur surface sombre, deux corrections : l'anneau bordeaux-700 disparaîtrait
+   * sur ardoise-900 (2,1:1) — il passe donc au laiton clair — et le sélecteur
+   * couvre maintenant l'élément lui-même, pas seulement ses descendants : le
+   * bouton Panier *est* ardoise-900, il n'en est pas le parent. */
+  .on-dark :focus-visible,
+  .on-dark:focus-visible,
+  .bg-ardoise-900 :focus-visible,
+  .bg-ardoise-900:focus-visible,
+  .bg-bordeaux-700:focus-visible,
+  .bg-bordeaux-700 :focus-visible {
+    outline-color: var(--color-laiton-300);
+    outline-width: 3px;
+    box-shadow: 0 0 0 5px rgba(22, 28, 38, 0.55);
+  }
+
+  ::selection {
+    background: var(--color-bordeaux-700);
+    color: var(--color-lin-50);
+  }
+
+  /* Cibles tactiles minimales : 44 × 44 px pour les clients âgés.
+   * Les pastilles compactes (sélecteurs de portion, puces) sont déclarées
+   * avec data-compact-target ; le mouvement du doigt reste neutralisé. */
+  button, a, [role="button"], input[type="checkbox"], input[type="radio"] {
+    touch-action: manipulation;
+  }
+
+  /* Sur une image cliquable, l'image porte le nom accessible du lien. */
+  a img[alt=""], button img[alt=""] {
+    pointer-events: none;
+  }
+
+  /* Survol des visuels de produit : l'image prend 4 % — assez pour dire
+   * « c'est cliquable », trop peu pour distraire. */
+  @media (prefers-reduced-motion: no-preference) {
+    .packshot-zoom img {
+      transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    .group:hover .packshot-zoom img,
+    .group:focus-visible .packshot-zoom img {
+      transform: scale(1.04);
+    }
+  }
+
+  /* Ordonnanceur : lignes qui se remplissent à l'apparition (supporté
+   * progressivement par @starting-style dans les navigateurs récents). */
+  .ordinal {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── XDS-03 · l'anneau de focus n'est jamais animé ────────────────────
+   *
+   * Constat de départ, reproduit : au clavier, le bouton Panier rendait
+   * `rgb(251, 249, 245)` — l'anneau quasi blanc. La cause n'est pas une
+   * règle manquante : la règle `.bg-ardoise-900:focus-visible` pose bien
+   * `--color-laiton-300` et 3 px, et au bout de 600 ms le navigateur rend
+   * bien `rgb(212, 180, 131)`. Mais tous les boutons portent
+   * `transition-colors`, dont Tailwind tire `transition-property: color,
+   * background-color, border-color, outline-color, …` sur 150 ms. **La
+   * couleur de l'anneau était donc lue — par moi comme par les
+   * auditeurs — à mi-transition**, sur un blanc qui est simplement la
+   * couleur d'origine.
+   *
+   * Ce n'était pas faux pour autant : un anneau de focus doit apparaître
+   * d'un coup, pas se fondre en 150 ms. Sur une page qui se parcourt au
+   * clavier, un repère retardé est un repère qui manque — et c'est bien
+   * pour cela que l'auditeur a vu un anneau blanc et l'a déclaré
+   * illisible. La correction est donc la même, mais elle vise la cause :
+   * `outline-color` sort de l'animation, l'anneau est instantané.
+   *
+   * On ne touche ni à la couleur, ni à l'échelle, ni aux jetons. */
+  /* ── XDS-03 · pourquoi `!important`, et pourquoi ce n'est pas un aveu ────
+   * Mesuré après la première correction : l'anneau partait toujours de
+   * `rgb(251, 249, 245)` et mettait 260 ms à atteindre le laiton
+   * `rgb(212, 180, 131)`. La règle `transition-property: none` ci-dessous
+   * était écrite, présente dans la feuille, et **perdante**.
+   *
+   * La raison est une affaire de couches : Tailwind range les utilitaires
+   * dans `@layer utilities`, et `:focus-visible` seul (spécificité 0,1,0)
+   * ne fait pas le poids devant les 150 ms posées par `transition-colors`
+   * sur chaque bouton. Aucune augmentation de spécificité raisonnable ne
+   * peut battre un utilitaire qu'on veut garder par ailleurs — la sortie
+   * propre est donc `!important`, sur cette seule propriété, pour cette
+   * seule pseudo-classe.
+   *
+   * Un anneau de focus doit apparaître d'un coup : c'est un repère, pas une
+   * décoration. Le reste de la transition (fond, couleur du texte) continue
+   * de s'animer normalement. */
+  :focus-visible {
+    transition-property: none !important;
+  }
+  /* Le halo et l'épaisseur sur fond sombre restent posés plus haut, dans la
+   * même couche : cette règle ne fait que retirer la durée. */
+}
+
+/* ── Utilitaires maison ────────────────────────────────────────────────── */
+/* Sur-titre : sans-serif, laiton foncé, 0,12 em. Discret, jamais criard.
+ * 12 px, pas moins : c'est le plancher de la maison. En dessous, un sur-titre
+ * en capitales espacées se lit comme un code-barres. */
+@utility overline {
+  font-family: var(--font-sans);
+  font-size: var(--text-overline);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-laiton-700);
+}
+
+/* ── LE SURTITRE SUR LE LAITON ────────────────────────────────────────────────
+ * `overline` est en laiton-700 (#6e5429) : 7,09:1 sur blanc, 5,95:1 sur le
+ * crème du portail — parfait. Sur le rail, qui est en laiton franc (#cfbc91),
+ * il tombe à 3,80:1. Mesuré, pas supposé : l'audit `portal-a11y` a levé huit
+ * violations d'un coup en passant le rail à la teinte de la référence.
+ *
+ * Le laiton sur le laiton ne se rattrape pas en épaississant la graisse. Ce
+ * surtitre prend donc l'encre du rail — ardoise-700, 7,39:1 — et garde son
+ * interlignage et son interlettrage. Là où il n'y a pas de laiton, rien ne
+ * change. */
+@utility overline-on-zone {
+  font-family: var(--font-sans);
+  font-size: var(--text-overline);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-ardoise-700);
+}
+
+/* ── CONTENEURS ──────────────────────────────────────────────────────────────
+ * Une seule gouttière, la même partout : 20 px → 96 px. Avant cette passe, la
+ * même page de compte respirait sur 16 px (px-4) quand le pied de page
+ * respirait sur 40 px (lg:px-10) et l'en-tête sur 16 px de largeur 1400 px :
+ * trois rythmes horizontaux pour un seul site.
+ *
+ * `shell`       : le conteneur de lecture courant, 1280 px.
+ * `shell-wide`  : les bandes pleine largeur qui ont besoin de plus d'air
+ *                 (accueil, rayons), 1440 px.
+ * `shell-narrow`: les pages de texte et de parcours (compte, panier, tunnel,
+ *                 pages éditoriales), 1080 px — au-delà, une ligne de 120
+ *                 caractères fatigue l'œil (point 4 de la recette).
+ * Toutes partagent la même gouttière : le contenu commence au même pixel d'une
+ * page à l'autre, ce qui est la seule chose que l'œil vérifie vraiment.
+ * ────────────────────────────────────────────────────────────────────────── */
+/* ── XDS-02 · la cible tactile d'un lien de texte ─────────────────────────
+ *
+ * Un lien AU MILIEU D'UNE PHRASE ne doit pas faire 44 px de haut : il
+ * déchirerait l'interlignage et le paragraphe deviendrait illisible. Les
+ * règles d'accessibilité le savent (WCAG 2.2, 2.5.8) et dispensent
+ * explicitement les liens « en ligne ». Mais un lien qui est SEUL dans sa
+ * ligne — un lien de pied de page, « Modifier », « Voir les 11 avis » — n'est
+ * pas un lien de texte : c'est un contrôle, et il doit offrir 44 px.
+ *
+ * `tap` donne ces 44 px SANS grossir le texte ni déplacer la mise en page :
+ * la zone de frappe s'étend au-dessus et au-dessous de la ligne, en négatif,
+ * et l'écart des rangées voisines absorbe les 8 px gagnés. Autrement dit on
+ * agrandit ce que le doigt touche, pas ce que l'œil voit.
+ *
+ * Et un lien AU FIL d'une phrase (« Pas encore de compte ? En créer un ») ?
+ * On ne l'agrandit PAS. WCAG 2.2 (2.5.8) le dispense explicitement, et la
+ * tentative a été mesurée puis abandonnée : un rembourrage vertical compensé
+ * par une marge négative étend la zone active SOUS les mots de la ligne
+ * voisine, et axe-core signale alors « partially obscured » — le remède
+ * fabriquait précisément le défaut qu'il devait corriger. Un lien de phrase
+ * reste donc un lien de phrase : c'est le texte environnant qui lui donne sa
+ * place.
+ */
+@utility tap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  /* Sur l'AUTRE axe aussi : « FAQ » ne fait que 28 px de large, « Accueil »
+   * 43 px. Une pastille haute mais étroite reste ratée par un pouce. */
+  min-width: 44px;
+}
+
+
+
+/* Pour un contrôle dont la HAUTEUR est imposée par la mise en page — un
+ * titre de carte, un logotype — on ne peut pas grandir l'élément sans
+ * décaler ses voisins. La cible s'étend alors par un pseudo-élément : la
+ * boîte de l'élément ne bouge pas, la zone sensible si. `hit-box` est ce
+ * pseudo-élément, à poser sur un enfant `absolute` de l'élément cliquable. */
+@utility tap-zone {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: -0.375rem; /* 36 px + 12 = 48 px de zone active */
+    inset-inline: -0.5rem;
+    /* Un enfant à position absolue est PEINT mais pas toujours HIT-TESTÉ :
+     * sans un contenu non vide et sans `pointer-events`, le pseudo-élément
+     * existe dans le calcul de mise en page et ne reçoit aucun clic —
+     * mesuré, le clic 4 px sous la boîte tombait dans le vide. */
+    pointer-events: auto;
+    border-radius: inherit;
+  }
+}
+
+/* ── Le lien de pied de page ──────────────────────────────────────────────
+ * C'est la cible de `LEXC_44` `footer-link` : 28 px de haut, et c'est VOULU.
+ *
+ * La règle des 44 px appliquée ici avait doublé la hauteur du pied de page
+ * et repoussé hors de vue l'adresse et les horaires, les deux informations
+ * qu'on vient y chercher. On rend donc au lien sa ligne d'origine, et on
+ * étend la zone sensible par pseudo-élément : la mise en page ne bouge pas,
+ * le doigt dispose toujours de 44 px de haut.
+ *
+ * L'entreligne de 10 px entre deux liens (voir `space-y-2.5` dans le
+ * composant) garde les cibles adjacentes séparées, ce que la 2.5.8 demande
+ * quand la cible elle-même rétrécit. */
+@utility footer-link {
+  display: inline-block;
+  position: relative;
+  line-height: 1.5;
+  cursor: pointer;
+
+  /* ── La zone active fait 44 px, la ligne en fait 22 ─────────────────────
+   * `inset-block: -0.5rem` donnait 37,7 px : sous la cible. La hauteur de la
+   * ligne (21,7 px) ne bouge pas — c'est le POINT de l'exception, sinon le
+   * pied de page doublerait de hauteur. Le pseudo-élément, lui, est calé
+   * pour faire exactement 2,75 rem (44 px), quelle que soit la hauteur de
+   * ligne : `min-height` plutôt qu'un `inset` calculé à la main, pour que la
+   * valeur reste vraie si le corps change.
+   *
+   * L'extension horizontale reste modeste (4 px) : au-delà, deux liens de
+   * colonnes voisines se recouvriraient, et une erreur de visée toucherait
+   * le mauvais lien — ce qui est pire que de rater sa cible. */
+  &::after {
+    content: "";
+    position: absolute;
+    left: -0.25rem;
+    right: -0.25rem;
+    top: 50%;
+    min-height: 2.75rem;
+    transform: translateY(-50%);
+    pointer-events: auto;
+    border-radius: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1280px;
+  padding-inline: var(--gutter);
+}
+
+@utility shell-wide {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: var(--gutter);
+}
+
+@utility shell-narrow {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1080px;
+  padding-inline: var(--gutter);
+}
+
+/* Rythme vertical des sections — utilisé par toutes les bandes.
+ * `section-y` = plein intervalle. `section-y-compact` = demi-intervalle, réservé
+ * aux bandes de même sujet qui se suivent (méthode → exceptions) : sans cela
+ * l'écart optique mesuré tombait à 83 px contre 163–190 px ailleurs, et deux
+ * sujets différents paraissaient liés. */
+@utility section-y {
+  padding-block: var(--section-y);
+}
+
+/* ── ZONES TONALES ───────────────────────────────────────────────────────────
+ * Une bande teintée ne suffit pas : `bg-lin-100/70` sur `lin-50` donnait un
+ * écart de 1,03:1, c'est-à-dire rien. Une zone se lit à deux conditions : un
+ * fond franc (zone-100, 1,13:1) ET un filet de démarcation (zone-line, 1,5:1
+ * sur lin-50). C'est ce filet qui rend la transition nette ; le fond, lui,
+ * reste doux pour ne pas agresser.
+ * ────────────────────────────────────────────────────────────────────────── */
+@utility zone-band {
+  /* Le fond seul. Le filet de démarcation est retiré : il faisait double
+   * emploi avec le fond et alourdissait chaque bande. Ce qui sépare deux
+   * zones, c'est l'écart de valeur (voir --color-zone-100) et le rythme
+   * vertical, pas un trait de plus. */
+  background-color: var(--color-zone-100);
+}
+
+/* Zone mise en avant à l'intérieur d'une page (encadré d'information, bloc
+ * « à retenir ») : fond zone-200, bordure visible, rayon de carte. */
+/* Libellé du bouton de menu du compte — il suit le réglage de lecture jusqu'à
+ * 15 px, puis s'arrête : au-delà, « Menu du compte » ne tient plus dans la
+ * moitié de la rangée sur un écran de 390 px (mesuré : le mot coupé après
+ * « Mer », compteur collé dessus, en confort 150 %). Un libellé de bouton n'a
+ * pas à grossir comme un paragraphe — l'icône et le nom accessible disent le
+ * reste. Un `min()` posé en classe arbitraire ne se résout pas dans Tailwind 4 ;
+ * un utilitaire déclaré, si. */
+@utility portal-menu-label {
+  font-size: min(var(--text-small), 0.9375rem);
+}
+
+@utility zone-block {
+  /* Une zone, pas un cadre : fond seul. */
+  background-color: var(--color-zone-100);
+  border-radius: var(--radius-lg);
+}
+
+/* Zone STRATÉGIQUE : l'information que le client doit voir en premier
+ * (prochaine commande, récapitulatif à payer, montant). Elle garde un cadre,
+ * parce que le cadre y est un signal — et un fond un cran plus soutenu, pour
+ * que l'œil la trouve sans lire. 1,26:1 sur le fond de page, texte 7,7:1.
+ * Réservé au portail : ne s'applique que dans `.portal` (C-1). */
+.portal-zone-key {
+  background-color: var(--color-zone-150);
+  border: 1px solid var(--color-zone-line);
+  border-radius: var(--radius-lg);
+}
+
+/* Zone d'accent (attire l'œil sans alerter) : servie avec du bordeaux-700,
+ * 6,7:1 sur ce fond. */
+@utility zone-accent {
+  background-color: var(--color-zone-accent);
+  border: 1px solid var(--color-bordeaux-700);
+  border-radius: var(--radius-lg);
+}
+
+@utility section-y-compact {
+  padding-block: calc(var(--section-y) / 2) var(--section-y);
+}
+
+@utility display-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+@utility brass-rule {
+  background: var(--brass-gradient);
+  height: 1px;
+  width: 100%;
+}
+
+@utility brass-text {
+  background: var(--brass-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility card-surface {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Carte interactive : elle porte déjà son relief AU REPOS (Partie 4.4).
+ * Avant, elle n'avait que `--shadow-card` — 1 px d'ombre à 4 % — et ne se
+ * distinguait d'une carte informative qu'au survol, c'est-à-dire une fois
+ * qu'on avait deviné qu'elle était cliquable. Le relief est maintenant là dès
+ * l'arrivée sur la page ; le survol l'ouvre d'un cran et lève la carte de 2 px.
+ * La bordure prend la teinte du laiton, comme les contrôles du site. */
+@utility card-interactive {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-minded);
+  transition:
+    box-shadow 220ms var(--ease-artisan),
+    border-color 220ms var(--ease-artisan),
+    transform 220ms var(--ease-artisan);
+
+  &:hover {
+    border-color: var(--color-laiton-500);
+    box-shadow: var(--shadow-minded-hover);
+    transform: translateY(-2px);
+  }
+
+  /* Un mouvement réduit ne supprime pas le relief : il supprime le saut. */
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+/* Photo produit : fond lin très clair, jamais blanc clinique, donc la
+   packshot se détache sans cadre visible. */
+@utility packshot {
+  background: radial-gradient(120% 100% at 50% 0%, #ffffff 0%, var(--color-lin-100) 100%);
+}
+
+/* Même traitement, mais sans dégradé visible : pour les vignettes de petite
+ *  taille (panier, recherche, ménu) où le halo se lirait comme une tache.
+ *  On garde uniquement la mise en page + le fondu du packshot. */
+@utility packshot-flat {
+  background: #fff;
+}
+
+@utility hairline {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@utility measure {
+  max-width: 68ch;
+}
+
+@utility measure-tight {
+  max-width: 52ch;
+}
+
+/* Lien « discret » : le filet ne se dévoile qu’au survol — plus léger qu’un
+ *  soulignement permanent sur les liens de section. */
+@utility link-quiet {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 200ms var(--ease-artisan), color 200ms var(--ease-artisan);
+
+  &:hover {
+    text-decoration-color: var(--color-bordeaux-700);
+    color: var(--color-bordeaux-700);
+  }
+
+  &:focus-visible {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Lien d’action de section : petit trait qui s’allonge au survol, comme un
+ *  geste de couteau — sans couleur criarde. */
+@utility link-action {
+  display: inline-flex;
+  align-items: center;
+  /* ── XDS-02 · 44 px, et non 24 ─────────────────────────────────────────
+   * Cette utilitaire valait 24 px, la cible pointeur MINIMALE de WCAG 2.2
+   * (2.5.8, niveau AA). C'est le plancher légal, pas la bonne mesure : la
+   * Maison vise la cible confortable de 44 px (2.5.5, AAA), celle qui se
+   * touche avec un pouce qui marche ou des gants de cuisine.
+   *
+   * Ces liens ne sont PAS du texte au fil d'une phrase : « Tout le
+   * catalogue → », « Lire tous les avis → », « Retour au panier » sont des
+   * actions isolées, souvent placées en fin de bloc, souvent les seules de
+   * leur ligne. Rien ne justifiait de les laisser à 24 px. */
+  min-block-size: 2.75rem;
+  gap: 0.375rem;
+  transition: color 200ms var(--ease-artisan), gap 200ms var(--ease-artisan);
+
+  &:hover {
+    gap: 0.625rem;
+    color: var(--color-bordeaux-700);
+  }
+}
+
+/* Curseurs de facette (prix au kilo, poids).
+ *
+ * Ils étaient posés en `appearance-none` + `h-1.5` **sans style de pouce** :
+ * dans Chromium, un `input[type=range]` sans `::-webkit-slider-thumb` n'affiche
+ * aucun pouce — il ne restait qu'une barre grise de 6 px, qu'on ne pouvait
+ * attraper ni à la souris ni au doigt (cible mesurée : 230 × 6 px). Le pouce
+ * est ici dessiné une fois, pour les deux moteurs, et la zone de clic monte à
+ * 24 px sans épaissir la piste. */
+.facet-slider {
+  appearance: none;
+  block-size: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+.facet-slider::-webkit-slider-runnable-track {
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--color-lin-300);
+}
+.facet-slider::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block-start: -6px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--color-ardoise-900);
+  box-shadow: 0 1px 4px rgba(18, 19, 22, 0.3);
+}
+.facet-slider::-moz-range-track {
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--color-lin-300);
+}
+.facet-slider::-moz-range-thumb {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--color-ardoise-900);
+}
+.facet-slider:focus-visible {
+  outline: 2px solid var(--color-bordeaux-700);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* Contenu réservé aux lecteurs d'écran. Tailwind v4 ne fournit pas
+   `sr-only` : sans cette règle, les libellés de champs et les compteurs
+   seraient visibles et la mise en page se décalerait. */
+@utility sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Squelette de chargement — le garde-fou `prefers-reduced-motion` global
+   (voir plus haut) ramène le miroitement à un aplat fixe. */
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-lin-100) 25%, var(--color-lin-200) 37%, var(--color-lin-100) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* Animation d'ajout au panier : la ligne « vole » vers l'icône. */
+@keyframes fly-to-cart {
+  0% { transform: scale(1); opacity: 0.85; }
+  60% { transform: scale(0.55) translate(120px, -160px); opacity: 0.5; }
+  100% { transform: scale(0.2) translate(200px, -240px); opacity: 0; }
+}
+
+.fly-to-cart {
+  animation: fly-to-cart 520ms var(--ease-artisan) forwards;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rise-in {
+  animation: rise-in 260ms var(--ease-artisan) both;
+}
+
+/* Appui discret : 1 px de descente, comme un bouton physique. */
+.press:active {
+  transform: translateY(1px);
+}
+
+@keyframes stamp {
+  0% { transform: scale(0.9) rotate(-2deg); opacity: 0; }
+  70% { transform: scale(1.03) rotate(0.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.stamp {
+  animation: stamp 420ms var(--ease-artisan) both;
+}
+
+/* Barre de défilement discrète pour les carrousels horizontaux. */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Impression de la liste de découpe atelier. */
+@media print {
+  .print-hide { display: none !important; }
+  body { background: white; color: black; }
+  .print-block { box-shadow: none !important; border: 1px solid #000 !important; }
+}
+
+/* ── CURSEUR DE POIDS ──────────────────────────────────────────────────────
+ * Le remplissage de la piste était posé en style inline (`background` en
+ * dégradé + `backgroundSize` + `backgroundPosition`). React recompose ce style
+ * à chaque changement de valeur : pendant un glissement, il avertissait
+ * « conflicting property » à chaque re-rendu (des dizaines de fois par geste),
+ * et la piste se redessinait de travers sur certains navigateurs.
+ *
+ * Désormais : une seule variable CSS (`--slider-fill`), posée en style inline
+ * — une propriété personnalisée ne conflicte avec rien — et la piste est
+ * peinte en CSS. Aucun avertissement, aucune désynchronisation possible.
+ */
+.weight-slider {
+  --slider-fill: 0%;
+}
+.weight-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-bordeaux-700) 0%,
+    var(--color-bordeaux-700) var(--slider-fill),
+    var(--color-lin-200) var(--slider-fill),
+    var(--color-lin-200) 100%
+  );
+}
+.weight-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-lin-200);
+}
+.weight-slider::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-bordeaux-700);
+}
+.weight-slider::-webkit-slider-thumb {
+  appearance: none;
+  /* 44 px de cible tactile au doigt (critère 2.5.8), 28 px à la souris :
+   * le pouce grandit sur les appareils tactiles au lieu d'imposer sa taille
+   * partout. */
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.6875rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: var(--color-bordeaux-700);
+  box-shadow: 0 1px 6px rgba(18, 19, 22, 0.35);
+  cursor: grab;
+  transition: transform 140ms var(--ease-artisan);
+}
+.weight-slider:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.06);
+}
+.weight-slider::-moz-range-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: var(--color-bordeaux-700);
+  cursor: grab;
+}
+.weight-slider:focus-visible {
+  outline: 2px solid var(--color-bordeaux-700);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+.weight-slider[aria-invalid="true"]::-webkit-slider-thumb {
+  background: var(--color-danger-600);
+}
+
+/* ── CURSEUR POINTEUR PARTOUT (point 4 de la recette) ─────────────────────
+ * Tailwind 4 remet `cursor: default` sur les boutons (les feuilles de
+ * normalisation le faisaient déjà). Résultat mesuré : le bouton « Recalculer »
+ * du panier, la barre d'actions de l'en-tête, les vignettes de la galerie et
+ * les liens de l'espace client s'annonçaient comme du texte inerte.
+ * On rétablit donc le pointeur à la racine du système, pour tout ce qui EST
+ * cliquable — et seulement cela : les zones désactivées et les libellés
+ * gardent leur curseur propre (`not-allowed`, `text`).
+ * `:where()` garde une spécificité nulle : n'importe quelle classe d'un
+ * composant peut encore surcharger. */
+@layer base {
+  :where(button, [role="button"], [role="tab"], [role="radio"], [role="checkbox"], summary, select, label[for], a[href]):not(:disabled):not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :where(button, [role="button"], select):disabled,
+  :where([aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+}
+
+@media (pointer: coarse) {
+  .weight-slider::-webkit-slider-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-top: -1.1875rem;
+  }
+  .weight-slider::-moz-range-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Le curseur ne doit pas « coller » au doigt pendant le glissement : on coupe
+ * le défilement horizontal du document tant que le pouce est saisi. */
+.weight-slider:active {
+  cursor: grabbing;
+}

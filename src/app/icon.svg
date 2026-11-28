@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Maison Annois">
+  <!-- Favicon de la maison : le A d'Annois, en serif, sur le bordeaux du
+       logotype. Formes seules (aucune police embarquée) pour que le rendu
+       soit identique partout, y compris dans un onglet de 16 px. -->
+  <rect width="64" height="64" rx="12" fill="#9b2226"/>
+  <path d="M32 13.5 46.5 50.5h-6.6l-2.8-7.6H24.9l-2.8 7.6h-6.6L32 13.5Zm0 12.2-4.1 11.6h8.2L32 25.7Z" fill="#fbf9f5"/>
+  <path d="M18 55.5h28" stroke="#b08d57" stroke-width="2" stroke-linecap="round"/>
+</svg>
