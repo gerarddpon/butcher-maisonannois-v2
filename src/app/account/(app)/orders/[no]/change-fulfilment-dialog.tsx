@@ -331,9 +331,9 @@ export function ChangeFulfilmentDialog({
                                   : "border-transparent bg-white text-ardoise-500"
                             }`}
                           >
-                            <span className="text-[var(--text-floor)] font-medium capitalize leading-none">{weekdayLabel}</span>
+                            <span className="text-floor font-medium capitalize leading-none">{weekdayLabel}</span>
                             <span className="text-small font-semibold tabular-nums">{dayNumber}</span>
-                            <span aria-hidden="true" className={`text-[var(--text-floor)] leading-none ${active ? "text-lin-200" : "text-ardoise-500"}`}>
+                            <span aria-hidden="true" className={`text-floor leading-none ${active ? "text-lin-200" : "text-ardoise-500"}`}>
                               {visibleSlotCount}
                             </span>
                           </button>

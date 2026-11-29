@@ -118,7 +118,7 @@ export function currentLabelFor(key: string): string {
  * section, celui qu'on reconnaît sans le lire), mais en ardoise-600 à
  * contraste plein. La séparation entre groupes vient de l'espacement. */
 const groupLabelClass =
-  "flex items-center gap-2 px-2.5 pb-1 pt-3.5 text-[var(--text-floor)] font-bold uppercase tracking-[0.09em] text-ardoise-700";
+  "flex items-center gap-2 px-2.5 pb-1 pt-3.5 text-floor font-bold uppercase tracking-[0.09em] text-ardoise-700";
 
 /* ─────────────────────────────────────────────────────────────────────────
  * NAV-05 · LE COMPTEUR, UNE SEULE FOIS
